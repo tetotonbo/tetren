@@ -1,4 +1,5 @@
 {
+ "はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした": "Added a shape that stacks J and O on the right edge to the second bag that follows the first Hachimitsu pattern, making 4 patterns.",
  "はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）": "The second bag that follows the second Hachimitsu pattern now has 6 patterns instead of 2 (shapes that start with the first J on the right are shown together with the rest).",
  "パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）": "Templates with four or more patterns now wrap into two or three columns. If moving to the next bag would make the pictures too small, the window grows downward (and returns to its size when you go back).",
  "2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした": "In second-bag pictures, only cells that still hold the same piece as the first bag are drawn gray.",

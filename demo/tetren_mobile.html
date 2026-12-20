@@ -1075,6 +1075,7 @@ const I18N_EN = {
 "はちみつ砲 2巡目": "Hachimitsu (2nd bag)",
 "はちみつ砲に1巡目の2パターン目（Jを左側に立てる形）を追加": "Added a second first-bag pattern to Hachimitsu, with the J standing on the left.",
 "はちみつ砲の1パターン目を組み終えると、専用の2巡目（3パターン）を自動で表示するようにした": "Finishing the first Hachimitsu pattern now shows its own second bag (3 patterns) automatically.",
+"はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした": "Added a shape that stacks J and O on the right edge to the second bag that follows the first Hachimitsu pattern, making 4 patterns.",
 "はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）": "The second bag that follows the second Hachimitsu pattern now has 6 patterns instead of 2 (shapes that start with the first J on the right are shown together with the rest).",
 "はちみつ砲の2パターン目を組み終えると、専用の2巡目（2パターン）を自動で表示するようにした": "Finishing the second Hachimitsu pattern now shows its own second bag (2 patterns) automatically.",
 "ひとつ前の巡に戻ります": "Goes back to the previous bag",
@@ -2849,6 +2850,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.22.0 / 2.21.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.21.0 / 2.20.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）</li><li>パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）</li><li>2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.20.0 / 2.19.0</span><span class="vl-date">2026-11-28</span></div><ul><li>ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される</li><li>切り替えると、先に作ってあった問題は捨てて、新しい設定で作り直す。自分で準備中にラインを消しても失敗にはならず、TSD以上を打てばクリア。OFFのときはこれまでと同じ</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.19.0 / 2.18.0</span><span class="vl-date">2026-11-28</span></div><ul><li>「ドネイトパズル」を追加。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で出す。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさは準備のミノの数で、やさしい2個／ふつう3個／むずかしい4個から選べる</li><li>出す前に、手順どおりに置けば必ず解けることを確かめている。詰まったら「答えを見る」で手順が出る。問題は遊んでいるあいだに裏で先に作るので、「次の問題」はすぐ出る（PC版・スマホ版とも）</li></ul></div>
@@ -5844,15 +5846,6 @@ const TEMPLATES = [
       'IIII.ZZTOO',
       'LLL.ZZTTOO',
       'SSL..ZZTJJ',
-      'ISS.ZZJOOJ',
-      'ISS...JOOJ',
-      'ILSS..JJ..',
-      'ILLL......',
-    ],
-    [
-      'IIII.ZZTOO',
-      'LLL.ZZTTOO',
-      'SSL..ZZTJJ',
       'ISS.ZZLLSJ',
       'IOO...LSSJ',
       'IOOJ..LS..',
@@ -5866,6 +5859,25 @@ const TEMPLATES = [
       'JSS...OOLJ',
       'JJSS..OO..',
       'IIII......',
+    ],
+    [
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZJOOJ',
+      'ISS...JOOJ',
+      'ILSS..JJ..',
+      'ILLL......',
+    ],
+    [
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZLLJJ',
+      'ISS...L.JJ',
+      'I.SS..L.JJ',
+      'I.......OO',
+      '........OO',
     ],
   ] },
   { id:'honey2b', name:'はちみつ砲 2巡目', auto:true, pats: [
@@ -10025,7 +10037,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.21.0';
+const APP_VERSION = '2.22.0';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;
