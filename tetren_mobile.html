@@ -76,6 +76,8 @@ canvas { display:block; }
   color:#4ade80; text-shadow:0 3px 14px rgba(0,0,0,.95);
   opacity:0; transition:opacity .35s;
 }
+/* 失敗などのお知らせは「クリア！」より少し小さく。改行はそのまま出す */
+#puzzleField.small { font-size:21px; line-height:1.3; letter-spacing:0; white-space:pre-line; }
 /* 盤面に重ねる READY / GO!。押せないように素通りさせる */
 #tdMsg {
   position:absolute; inset:0; z-index:3; display:none;
@@ -180,7 +182,9 @@ canvas { display:block; }
    （JS側で style.cssText を書き換えるため、ここはCSSで指定する） */
 #digOpenBtn { white-space:nowrap; letter-spacing:-0.6px; padding-left:0; padding-right:0; }
 /* 「🖥 PC版へ」「パフェパズル」も1行に収める */
-#verSwitchBtn, #puzzleBtn { white-space:nowrap; letter-spacing:-0.6px; padding-left:0; padding-right:0; }
+#verSwitchBtn, #puzzleBtn, #donateBtn { white-space:nowrap; letter-spacing:-0.6px; padding-left:0; padding-right:0; }
+#donateBtn { font-size:8px; }   /* 7文字なので、1段小さくして1行に収める */
+html[lang="en"] #donateBtn { white-space:normal; letter-spacing:0; line-height:1.15; padding-top:3px; padding-bottom:3px; }   /* 英語は長いので2行にする */
 /* リセット系は見た目をほかのボタンと同じにそろえてある（.side-btn のまま） */
 #colorPaletteWrap {
   display:none; flex-wrap:wrap; gap:4px;
@@ -331,6 +335,8 @@ input:checked + .tgl::after { transform:translateX(8px); }
 /* テンプレートの窓。複数パターンは横に並べる */
 #tplWin .pc-cv-wrap, #tplWin2 .pc-cv-wrap { align-items:flex-end; gap:12px; }
 #tplWin .pc-cv-wrap.vert, #tplWin2 .pc-cv-wrap.vert { flex-direction:column; align-items:center; overflow:auto; }
+/* 4パターン以上は、2列・3列に折り返して並べる（列数は JS で入れる） */
+#tplWin .pc-cv-wrap.grid, #tplWin2 .pc-cv-wrap.grid { display:grid; justify-content:center; align-content:center; align-items:end; overflow:auto; }
 .tpl-pat { display:flex; flex-direction:column; align-items:center; gap:2px; }
 .tpl-cap { font-size:10px; color:#9ca3af; }
 /* 組める確率。絵の下に小さく出す */
@@ -442,15 +448,14 @@ input:checked + .tgl::after { transform:translateX(8px); }
 #helpPanel .cfg-tab { padding:7px 4px; }
 
 /* パフェパズル */
-#puzzleMsg { font-size:9px; text-align:center; margin-top:2px; line-height:1.35; color:#d1d5db; }
-#puzzleMsg:empty { display:none; }   /* 何も出さないときは隙間を作らない */
-#puzzleAnsBtn { background:#4a2b33; border-color:#6b3a44; }   /* 答えは少し赤みがかった色 */
-#puzzleLevelRow { display:flex; flex-wrap:wrap; gap:2px; margin-top:2px; }
+#puzzleAnsBtn, #donateAnsBtn { background:#4a2b33; border-color:#6b3a44; }   /* 答えは少し赤みがかった色 */
+#puzzleLevelRow, #donateLevelRow { display:flex; flex-wrap:wrap; gap:2px; margin-top:2px; }
 /* 難しさは縦に積む。横に3つ並べると、1文字ずつの縦書きになって読めない */
-#puzzleLevelRow .rand-num { flex:0 0 100%; min-width:0; padding:4px 0; font-size:9px; white-space:nowrap; }
+#puzzleLevelRow .rand-num, #donateLevelRow .rand-num { flex:0 0 100%; min-width:0; padding:4px 0; font-size:9px; white-space:nowrap; }
+#donateLevelRow .donate-opt { white-space:normal; line-height:1.15; }   /* 「ライン消去なし」は細い列だと折り返す */
 #puzzleLevelRow .rand-num.wide { font-size:8px; letter-spacing:-0.6px; }
-#puzzlePanel { width:0; min-width:100%; }   /* 列の幅を広げない */
-#puzzlePanel .side-btn { min-width:0; }
+#puzzlePanel, #donatePanel { width:0; min-width:100%; }   /* 列の幅を広げない */
+#puzzlePanel .side-btn, #donatePanel .side-btn { min-width:0; }
 
 /* 設定の「パフェパズル」は、細い画面だと見出しが潰れるので縦に積む */
 #cfgPanePuzzle .opt-row { flex-direction:column; align-items:stretch; gap:5px; }
@@ -728,6 +733,7 @@ const I18N_EN = {
 "180度回転を足した。既定のキーは D（キーコンフィグで変えられる）。コントローラは未割り当てなので、使う場合は設定から割り当てる。キックは TETR.IO の SRS+ に合わせた（180度回転はガイドラインに規定が無いため）": "Added 180° rotation. The default key is D, and you can change it in the key settings. It is unassigned on a controller, so assign it there if you want it. The kicks follow TETR.IO’s SRS+, since the guideline does not define any for 180° turns.",
 "180度回転ボタン": "Rotate 180° button",
 "1〜10。大きいほど速く落ちます": "1-10. Higher is faster.",
+"1つ前に出した問題に戻ります": "Go back to the previous problem.",
 "1回のせりあがりで何段上がるかの割合です。合計が100％になるように決めてください。": "How likely each number of rows is on a single rise. Make the total 100%.",
 "1回のせりあがりで何段上げるかを、段数ごとの割合で決めます": "Set how many rows rise at once, as a chance for each number of rows.",
 "1回目": "1st",
@@ -750,6 +756,7 @@ const I18N_EN = {
 "2巡目からは7ミノすべて出ます。": "From the second bag all 7 pieces appear.",
 "2巡目が複数あるテンプレート（はちみつ砲）は「次の巡」を押すたびに切り替わる": "For templates with several second bags (Hachimitsu), Next bag cycles through them.",
 "2巡目に進んだとき、1巡目で組んだブロックを灰色（おじゃまブロックと同じ色）で表示するようにした": "When you move on to the second bag, the blocks from the first bag are shown in grey, the same colour as garbage.",
+"2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした": "In second-bag pictures, only cells that still hold the same piece as the first bag are drawn gray.",
 "40LINE はタイムを計ります。マラソン は10ライン消すごとに落下が速くなります": "40 LINE times you. Marathon makes the pieces fall faster every 10 lines.",
 "40LINEが、せりあがりの設定を開いたりDPC・ミノ欠けの選択画面を開いたりしただけで解除されていたのを修正。画面を開くだけなら40LINEは続く": "Fixed 40LINE being cancelled merely by opening the garbage settings or the DPC / missing-piece picker. Opening a panel now leaves the 40LINE run going.",
 "40LINE再スタート": "Restart 40 LINE",
@@ -765,8 +772,8 @@ const I18N_EN = {
 "DPCセット。選んだミノをHOLDした状態にして、ミノの順番をリセットします": "DPC setup. Puts the piece you choose into hold and deals the pieces again from the start.",
 "DPCセットの選択画面に 「ランダム」 を追加し、ミノ欠けと同じ 2×4 の並びにした": "Added Random to the DPC setup picker and laid it out 2×4, the same as Custom bag.",
 "DPCセット・ミノ欠け・パフェ探索・デカミノ・REN・せりあがり … 練習のモード": "DPC setup, Custom bag, PC finder, Big pieces, C4W and Garbage — the practice modes.",
+"DPCセット・ミノ欠け・パフェ探索・パズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります": "DPC setup, Custom bag, PC finder, Puzzles, Big pieces, C4W, Garbage — practice modes. TD defense is inside Garbage.",
 "DPCセット・ミノ欠け・パフェ探索・パフェパズル・デカミノ・REN・せりあがり … 練習のモード": "DPC setup, Custom bag, PC finder, PC puzzle, Big pieces, C4W and Garbage — the practice modes.",
-"DPCセット・ミノ欠け・パフェ探索・パフェパズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります": "DPC setup, Custom bag, PC finder, PC puzzle, Big pieces, C4W, Garbage — practice modes. TD defense is inside Garbage.",
 "DPCセット再": "DPC setup again",
 "DROPボタンを、指を離した瞬間でなく押した瞬間に効くようにした（左回転・右回転・HOLD と同じ）。あわせて、配置編集でボタンをつかんだときに回転・HOLD・DROP が効いてしまうのをやめた": "The DROP button now fires the moment you press it, not when you lift your finger (same as rotate left / rotate right / HOLD). Rotate, HOLD and DROP also no longer fire while you are dragging a button in layout edit mode.",
 "DT砲": "DT Cannon",
@@ -829,6 +836,7 @@ const I18N_EN = {
 "ONにすると、手順と同じ置き方をしたときだけ、自動で次の手順へ進みます。違う置き方をしたときはそのままです（‹ › で自分でも動かせます）": "When on, the steps advance automatically only when you place a piece as the step shows. If you place it differently, nothing moves (you can still step with ‹ ›).",
 "ONにすると、手順と同じ置き方をしたときだけ自動で次の手順へ進みます。違う置き方をしたときはそのままです": "When on, the steps advance automatically only when you place a piece as the step shows. If you place it differently, nothing moves.",
 "ONにすると、操作ボタンや枠をドラッグで動かせます。右下のつまみで大きさも変えられます": "When on, you can drag the on-screen buttons and panels. The handle at the bottom right resizes them",
+"ONにすると、準備のミノでラインを消さない問題だけを出します": "When on, only problems where the setup pieces clear no lines are given.",
 "ONにすると、盤面を指でなぞってミノを動かせます（スマホ版と同じ操作）。\n            左右にスライド＝移動、下へスライド＝ハードドロップ、上へスライド＝ホールド、\n            長押し＝ソフトドロップ、タップ＝回転（盤面の右半分で時計回り・左半分で反時計回り）。\n            地形編集がONのあいだは、これまでどおり指でブロックを置けます": "When on, you can move pieces by dragging on the board (the same controls as the mobile version). Swipe left or right to move, swipe down to hard drop, swipe up to hold, hold to soft drop, tap to rotate (clockwise on the right half of the board, counter-clockwise on the left). While Edit board is on, you can still place blocks with your finger as before.",
 "ONにすると、選んだミノを最初からHOLDに入れた状態で始めます。そのぶん1巡目からは抜けます": "When on, you start with the chosen piece already in Hold, and it is removed from the first bag",
 "ONにすると操作ボタンをドラッグで動かせます。盤面やNEXTの大きさもここで変えられます": "When on, you can drag the on-screen buttons. The board and NEXT sizes can be changed here too",
@@ -864,6 +872,7 @@ const I18N_EN = {
 "SD＝ずらし入れや回し入れが要る置き方の数": "SD = the number of placements needing a slide or spin",
 "Sミノを最初からHOLDに入れる": "Start with the S piece in Hold",
 "T キーでもう一度": "Press T to try again",
+"TDアタック": "TD Attack",
 "TD中空け対策": "TD defense",
 "TD中空け対策 をスマホ版にも追加（せりあがり▼の下の「TD対策」ボタン）": "Added TD defense to the mobile version as well (the TD defense button under Garbage).",
 "TD中空け対策で、ゲームオーバー画面に 何RENまで耐えたか を出すようにした（受けきったときは「◯REN 受けきりました！」）": "The TD defense game-over screen now shows how far into the REN you survived (or \"Survived ○ REN!\" if you took it all).",
@@ -882,6 +891,10 @@ const I18N_EN = {
 "TD対策：REN開始前にゲームオーバー": "TD defense: game over before REN started",
 "TD対策：{0}REN 受けきりました！": "TD defense: survived {0} REN!",
 "TD対策：{0}RENまで耐えました": "TD defense: held out to {0} REN",
+"TSTタワー": "TST Tower",
+"Tスピンを{0}回\n決めよう": "Land {0} T-spins",
+"Tスピンを{0}回\n決められませんでした": "You did not land\n{0} T-spins",
+"Tスピンダブルを\n決められませんでした": "The T-spin double\nwas not made",
 "Tスピンダブル想定": "For T-Spin Double",
 "Tスピントリプル → Tスピンダブル → REN という、いま一番強いとされる攻めを再現します。": "Reproduces T-Spin Triple → T-Spin Double → REN, currently considered the strongest attack.",
 "Tスピントリプル → Tスピンダブル → REN を再現します。": "Reproduces T-Spin Triple → T-Spin Double → REN.",
@@ -904,6 +917,7 @@ const I18N_EN = {
 "{0}できます（{1}）": "{0} possible ({1})",
 "{0}でせりあがり": "Rises in {0}",
 "{0}で競り上げ": "until it rises",
+"{0}の手順": "{0} solution",
 "{0}ライン": "{0} lines",
 "{0}件": "{0} solutions",
 "{0}個のまま、抜くミノを引き直します（前回は {1}）": "Keeps {0} pieces but draws new ones (last time: {1})",
@@ -950,12 +964,17 @@ const I18N_EN = {
 "「する」で左右を入れ替えた形にします。「ランダム」なら問題ごとに決めます": "On gives you the mirrored shape; Random decides for each problem.",
 "「せりあがり▼」も1行に収まるよう文字を少し詰めた": "Tightened Garbage ▼ slightly so it fits on one line.",
 "「せりあがり」ボタンの表記を 「せりあがり▼」 にした（開いている間は▲）": "The Garbage button now reads Garbage ▼, and ▲ while it is open.",
+"「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る": "Hard now sometimes deals midgame setups (STSD, Chidorigoshi, DT Cannon, TD Attack, King Crimson, TST Tower, Double Dagger). Land two or three T-spins in a row to clear it; the name of the setup appears when you clear it or press Show answer.",
 "「カンペ画像」を1行表示にした（2行で折り返していた）": "Reference image now fits on one line; it used to wrap onto two.",
 "「テトリス 練習サイト」ではAI概要にもWeb検索20位以内にも出ない": "For \"tetris practice site\" it appears neither in the AI overview nor in the top 20 web results.",
 "「テトリス 練習ツール」ではAIによる概要の1番目に出る（説明文がそのまま引用されている）": "For \"tetris practice tool\" it comes first in the AI overview, quoting the description as is.",
 "「デカミノモード」「RENモード」の「モード」を外した（デカミノ／REN）": "Dropped \"mode\" from Big pieces mode and REN mode.",
 "「デザイン」の4項目の行間を詰めた（8px → 3px）": "Tightened the spacing of the four Display rows (8px → 3px).",
 "「デザイン」の4項目（ゴースト・軸表示・グリッド・配置編集）を一回り小さくした": "Made the four Display rows (ghost, axis, grid, edit layout) a notch smaller.",
+"「ドネイトパズル」を追加。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で出す。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさは準備のミノの数で、やさしい2個／ふつう3個／むずかしい4個から選べる": "Added Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double — afterwards the pit you covered opens up again. Difficulty is the number of setup pieces: Easy 2, Normal 3 or Hard 4.",
+"「パズル」のドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます": "Puzzles → Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double. If you get stuck, Show the answer lays out the solution.",
+"「パズル」のパフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます": "Puzzles → PC puzzle. It builds a board that can be cleared completely — Easy (2–4 rows, 3 pieces), Normal (4 rows, 4 pieces), Hard (4 rows, 6 pieces), Opening stack (the shape left after the first bag) or ILSZ PC opener (the shape with L, S, Z and I placed). If you get stuck, Show the answer lays out the solution.",
+"「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）": "Combined the PC puzzle and Donation puzzle buttons into one Puzzles button. Press it to open and choose which one to play (Puzzles is also green while you play).",
 "「パフェ探索」タブに「閉じる」ボタンが無かったのを修正": "Fixed the missing Close button on the PC finder tab.",
 "「パフェ探索」タブの並びを 制限時間 → 候補を複数出す → 候補の数 → 優先順位をつける → 優先するもの に変更": "Reordered the PC finder tab: time limit → show multiple solutions → number of solutions → rank them → sort by.",
 "「パフェ探索」ボタンを追加。いまの地形と、操作中・HOLD・NEXT のミノだけで": "Added a PC finder button, which uses only the current board and the active, held and next pieces",
@@ -983,6 +1002,7 @@ const I18N_EN = {
 "」のコメントまでお寄せください。": "」 in the comments.",
 "あと": "Next",
 "あと1手": "1 piece left",
+"あと{0}回！": "{0} more!",
 "あり": "On",
 "あわせて高さの枝刈りも直した。「一番上のブロックから下端までの段数」で見ていたため、": "The height pruning was fixed too. It measured the rows from the highest block down to the bottom,",
 "いつも同じ向きで出します": "Always the same way round",
@@ -997,6 +1017,8 @@ const I18N_EN = {
 "いまの落下設定だと毎秒": "At the current gravity, per second: ",
 "おじゃま": "Garbage",
 "おじゃまの明るさ条件を 120超 → 105超 に緩めた（グレーのおじゃまも拾える）": "Loosened the brightness test for garbage from above 120 to above 105, so grey garbage is picked up too.",
+"くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさを選べ、「むずかしい」は渡されたミノを全部使わないと解けず、たまにSTSDなど中盤テンプレの形（Tスピンを2〜3回）も出ます。「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます": "A problem where you cover a pit with a piece to make a roof, then score a T-spin double. After the clear, the pit you covered opens up again — that is the donation. Pick a difficulty (the number of setup pieces) and move on with Previous, Next problem and Show the answer. Turn on “No line clears” to get only problems where the setup pieces clear no lines. Hard needs every piece you are given, and sometimes deals midgame setups such as STSD (two or three T-spins).",
+"くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。打ったあと、ふさいだ穴がまた開くのがドネイトです": "Builds a puzzle where you cover a pit with a piece to make a roof, then clear two lines with a T-spin. Afterwards the pit you covered opens up again — that is a donation.",
 "ここで決めたミノをそのまま入れます": "Uses the piece chosen here as it is",
 "ここに画像をドラッグ＆ドロップ": "Drag and drop an image here",
 "ここをタップして画像を選ぶ": "Tap here to choose an image",
@@ -1063,6 +1085,8 @@ const I18N_EN = {
 "はちみつ砲 2巡目": "Hachimitsu (2nd bag)",
 "はちみつ砲に1巡目の2パターン目（Jを左側に立てる形）を追加": "Added a second first-bag pattern to Hachimitsu, with the J standing on the left.",
 "はちみつ砲の1パターン目を組み終えると、専用の2巡目（3パターン）を自動で表示するようにした": "Finishing the first Hachimitsu pattern now shows its own second bag (3 patterns) automatically.",
+"はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした": "Added a shape that stacks J and O on the right edge to the second bag that follows the first Hachimitsu pattern, making 4 patterns.",
+"はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）": "The second bag that follows the second Hachimitsu pattern now has 6 patterns instead of 2 (shapes that start with the first J on the right are shown together with the rest).",
 "はちみつ砲の2パターン目を組み終えると、専用の2巡目（2パターン）を自動で表示するようにした": "Finishing the second Hachimitsu pattern now shows its own second bag (2 patterns) automatically.",
 "ひとつ前の巡に戻ります": "Goes back to the previous bag",
 "ふつう": "Normal",
@@ -1099,6 +1123,7 @@ const I18N_EN = {
 "カンペ画像を何枚でも並べられるようにした。ウィンドウのバーに「追加」ボタン（「変更」の左）を新設し、押すともう1枚出せる。あわせて「画像を変更」を「変更」に短縮": "You can now have any number of reference images open. An Add button was put in the window bar, to the left of Change, and Change image was shortened to Change.",
 "カンペ画像を開く": "Open reference image",
 "キャンセル": "Cancel",
+"キングクリムゾン": "King Crimson",
 "キーの割り当ては ⚙ 設定 の「キーコンフィグ」で変えられます。コントローラも同じ画面から使えます。": "You can change the keys in ⚙ Settings → Key config. A controller is set up on the same screen.",
 "キーの割り当てを初期状態に戻す": "Reset the key assignments to default",
 "キーの割り当てを変更する": "Change the key assignments",
@@ -1184,12 +1209,14 @@ const I18N_EN = {
 "タブレット幅でレイアウトが広がるようにした（短辺600px以上を判定）": "The layout now widens on tablets (when the short side is 600px or more).",
 "ダブルクリックでそのミノを変更できます": "Double-click to change that piece",
 "ダブルクリックでミノを変更できます": "Double-click to change the piece",
+"ダブルダガー": "Double Dagger",
 "テト練": "Tetren",
 "テト練は、個人が趣味で作っている": "Tetren is a hobby project by an individual, an",
 "テト練は、好きな地形を自分で作って、同じ場面を何度でも練習できるテトリスの練習ツールです。まずは次の3つを押さえれば使えます。": "Tetren is a Tetris practice tool: build any board you like and replay the same situation as often as you want. These three things are all you need to get going.",
 "テト練（スマホ版）": "Tetren (mobile)",
 "テンプレ": "Template",
 "テンプレートに「◀ 前の巡」「次の巡 ▶」を追加し、1巡目と2巡目を行き来できるようにした": "Added ◀ Previous bag and Next bag ▶ to templates, so you can move between the first and second bags.",
+"テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした": "When a template is showing its second bag, clearing the board (Reset, Board only and so on) now returns it to the first bag.",
 "テンプレートの反転を別の窓にも出す": "Show the mirrored template in a second window",
 "テンプレートの窓から 並び と 削除 のボタンを外し、絵に場所を回した。複数パターンの並べ方（横／縦）は、絵が大きくなるほうを窓ごとに自動で選ぶ。削除はカンペ画像のテンプレート一覧から、名前の右の × を2回押して行う。あわせて余白とボタンを詰め、マスの既定を 20 → 24px にして、窓に占める絵の割合を広げた（5段の形で 52% → 60%）。◀ 前の巡・次の巡 ▶ は色を落として控えめにした": "Removed the Layout and Delete buttons from the template window and gave the space to the picture. Multi-pattern templates now lay themselves out side by side or stacked, whichever makes the picture bigger, per window. Deleting is done from the template list in the reference image dialog: press the × next to the name twice. Padding and buttons were tightened and the default cell went from 20 to 24px, so the picture takes up more of the window (52% to 60% for a five-row shape). The bag arrows are toned down.",
 "テンプレートの窓に 組める確率 を追加。「ゲーム開始から、その形を組み切れる確率」を出す。見えるのは 操作中＋NEXT5個 の6個までで、その先は見えない前提。「そのまま」は登録した地形だけ、「左右反転込み」は左右反転した形も候補に残したまま数えたもの。計算はWeb Workerに投げるので、出ているあいだも操作できる": "Added a build chance to the template window: the probability of finishing that shape from the start of a game, assuming you only ever see 6 pieces (the one in play plus 5 NEXT). As saved counts the registered shape alone; With mirror keeps the left-right mirrored shape alive as a second candidate. The calculation runs in a Web Worker, so you can keep playing while it works.",
@@ -1202,6 +1229,11 @@ const I18N_EN = {
 "デザイン": "Display",
 "デザインに「グリッド」のON/OFFスイッチを追加。盤面のマス目の線を消せるようにした": "Added a Grid switch under Display, so the grid lines on the board can be turned off.",
 "デフォルトに戻す": "Reset to default",
+"ドネイトの手順": "Donation solution",
+"ドネイトを練習したい": "I want to practice donations",
+"ドネイトパズル": "Donation puzzle",
+"ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される": "Added “No line clears” to the Donation puzzle. When on, only problems whose answer has the setup pieces clear no lines are given (the T-spin still clears two or more lines, and the donation conditions are unchanged). Toggle it with the button under the difficulty buttons; the setting is saved.",
+"ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした": "Rebuilt the Hard level of the Donation puzzle. Problems you could solve by adding one roof piece and dumping the rest are gone: every problem now needs all the pieces you are given.",
 "ドラッグ＆ドロップ／貼り付けも可": "Drag and drop or paste works too",
 "ハードドロップ": "Hard drop",
 "ハードドロップなどで次のミノに切り替わった時点で左右が押されていれば、そのまま自動連打を引き継ぐようにした（spawn() で resumeDAS()）": "If left or right is already held when the next piece appears, auto-shift now carries straight on (resumeDAS() in spawn()).",
@@ -1209,6 +1241,11 @@ const I18N_EN = {
 "バージョン履歴": "Version history",
 "バージョン履歴は大きな変更（A.B.C の C が 0 の版）だけを出すようにした": "The version history now lists only major changes (releases where C in A.B.C is 0).",
 "パステル": "Pastel",
+"パズル": "Puzzles",
+"パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）": "Pressing the Puzzles button while you are playing a puzzle now ends it and returns to normal practice. DPC setup, Custom bag and Garbage end it too (C4W, Big pieces, Marathon and 40 LINE already did).",
+"パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした": "Puzzle messages such as “The T-spin double was not made”, “The board did not come out empty” and “Building a problem…” now appear over the board, like “Clear!”, slightly smaller.",
+"パズル（パフェ・ドネイト）": "Puzzles (PC / Donation)",
+"パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）": "Templates with four or more patterns now wrap into two or three columns. If moving to the next bag would make the pictures too small, the window grows downward (and returns to its size when you go back).",
 "パターンごとに名前を付けられるようにした（迷走砲2巡目は「理想形／妥協系①／妥協系②」）": "Patterns can now be named (the Meiso Cannon second bag is Ideal / Compromise 1 / Compromise 2).",
 "パッチ（細かい修正）も含めて全部表示します": "Show everything, including patch releases",
 "パフェ": "PC",
@@ -1226,9 +1263,9 @@ const I18N_EN = {
 "パフェの手順ウィンドウの表示を 「火力・SD・消去」の順に変更（これまでは火力・消去・SD）": "The PC steps window now shows attack, SD and clears in that order (it used to be attack, clears, SD).",
 "パフェパズル": "PC puzzle",
 "パフェパズル … パフェができる問題を自動で作り、出されたミノだけで解きます": "PC puzzle — builds a board that can be cleared completely, to be solved with the pieces you are given.",
-"パフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます": "PC puzzle. It builds a board that can be cleared completely — Easy (2–4 rows, 3 pieces), Normal (4 rows, 4 pieces), Hard (4 rows, 6 pieces), Opening stack (the shape left after the first bag) or ILSZ PC opener (the shape with L, S, Z and I placed). If you get stuck, Show the answer lays out the solution.",
 "パフェパズルで「空になりませんでした」となったあとも、1手戻せるようにした。戻すとその時点から打ち直せる。あわせて、残り手数の表示がミノを置くたびに減るようにした（これまでは出題時のまま変わらなかった）": "In PC puzzle you can now undo after \"The board did not come out empty\" and carry on from there. The count of pieces left also goes down as you place them (it used to stay at the starting number).",
 "パフェパズルで次の問題が出るまでを 0.9秒 → 0.8秒 に縮めた。「クリア！」の文字は1.2秒のままなので、次の問題が出たあと少しだけ重なって消える": "PC puzzle moves on to the next problem after 0.8s instead of 0.9s. \"Solved!\" still stays for 1.2s, so it lingers briefly over the new problem.",
+"パフェパズルとドネイトパズルのどちらで遊ぶかを選びます": "Choose PC puzzle or Donation puzzle",
 "パフェパズルに「ILSZパフェ積み」を追加。左にL・S・Z、右端に縦のIを置いた形（空き24マス）から始め、6手でパフェを作る。配られるのは、1巡目の残りのT・O・Jを順番ランダムに並べたものと、続く巡のミノ4個の計7個で、ホールドも使える": "Added ILSZ PC opener to PC puzzle. It starts from a shape with L, S and Z on the left and a vertical I on the right edge (24 empty cells), and you make a Perfect Clear in 6 pieces. You are dealt seven pieces: the T, O and J left from the first bag in random order, then the first four of the next bag. Hold is allowed.",
 "パフェパズルに「開幕パフェ積み」を追加。1巡目を積み終えた形を固定の地形として出し、残りをパフェで消してもらう。設定の「パフェ探索」にパフェパズルの項目を作り、開いたときの難しさ・開幕パフェ積みの左右反転（しない／する／ランダム）・Iミノホールド（なし／あり／ランダム。ありのときは右の壁が1列少なく4手で埋める形）を選べるようにした": "Added Opening stack to PC puzzle: the board starts in the shape left after the first bag and you clear it with a Perfect Clear. The PC finder settings now hold the PC puzzle options — which difficulty is selected on opening, whether the opening stack is mirrored (off / on / random) and whether you start holding an I (off / on / random; with it on the right wall is one column shorter and four pieces are needed).",
 "パフェパズルの「もう一度」を「前の問題」に替えて、前の問題・次の問題で行き来できるようにした（出した問題を30問ぶん控えておく。同じ問題のやり直しはリセットボタンで）。「答えを見る」を少し赤みがかった色にした。「クリア！」の文字は盤面の上に出すようにして、パフェパズルの下にできていた隙間も埋めた": "In PC puzzle, Again has been replaced by Previous, so you can move back and forth between problems (the last 30 are kept; use Reset to restart the current one). Show the answer is now a slightly red button, \"Solved!\" appears over the board instead of in the panel, and the gap under the PC puzzle button is gone.",
@@ -1348,13 +1385,14 @@ const I18N_EN = {
 "モノクローム": "Monochrome",
 "モード": "Mode",
 "モード … DPCセット・ミノ欠け・REN・デカミノ・マラソン・40LINE・せりあがり": "Mode — DPC setup, Custom bag, C4W, Big pieces, Marathon, 40 LINE and Garbage.",
-"モード … DPCセット・ミノ欠け・パフェパズル・REN・デカミノ・マラソン・40LINE・せりあがり": "Mode — DPC setup, Custom bag, PC puzzle, C4W, Big pieces, Marathon, 40 LINE and Garbage.",
+"モード … DPCセット・ミノ欠け・パズル・REN・デカミノ・マラソン・40LINE・せりあがり": "Mode — DPC setup, Custom bag, Puzzles, C4W, Big pieces, Marathon, 40 LINE and Garbage.",
 "モードに 「40LINE」 を追加（マラソンの下）。40ライン消すまでの時間を計る": "Added 40 LINE to the modes, below Marathon, which times how long you take to clear 40 lines.",
 "モードの排他をそろえた。せりあがり・REN・デカミノ・マラソン・40LINE のどれかをONにすると、ほかは全部OFFになる。これまでは40LINEだけせりあがりを切らず、マラソンは40LINEしか切らない、とちぐはぐだった": "Tidied up how the modes exclude each other. Turning on any of Garbage, REN, Big pieces, Marathon or 40 LINE now switches all the others off. Until now 40 LINE alone left Garbage running, and Marathon only switched off 40 LINE.",
 "ライン": "Lines",
 "ラインを消したミノを置いたときは、せりあがりを次に置くまで保留します": "When a piece clears lines, garbage is held back until the next piece is locked.",
 "ラインを消す回数が少ない順に並べ、同じならソフトドロップが少ない順にします。OFFにすると見つけた順のまま出します": "Sorts by the fewest line clears, then by the fewest soft drops. When off, solutions are listed in the order found.",
 "ライン数の表示を左の枠から盤面の上へ移した（スマホ版と同じ形）": "Moved the line count from the left panel to above the board, as on mobile.",
+"ライン消去なし": "No line clears",
 "ライン消去中はせりあがりしない": "No garbage while clearing lines",
 "ライン設定": "Line settings",
 "ランダム": "Random",
@@ -1415,7 +1453,9 @@ const I18N_EN = {
 "全体　{0}（1手目は{1}ミノ）": "Overview - {0} (first is {1})",
 "全部は抜けません。6個までにしてください。": "You cannot remove them all. Up to 6, please.",
 "出す前に、その7個で本当にパフェが作れることを探索で確かめている（作れない並びは引き直す）。「答えを見る」で手順が出る。左右反転は設定に従い、反転すると残りはT・O・Lになる（Iミノホールドの設定は使わない）": "Before a problem is shown, a search checks that those seven pieces really can make a Perfect Clear (otherwise the order is redrawn). Show the answer lays out the solution. Mirroring follows the setting, and when mirrored the leftovers are T, O and L (the I-in-hold setting is not used).",
+"出す前に、手順どおりに置けば必ず解けることを確かめている。詰まったら「答えを見る」で手順が出る。問題は遊んでいるあいだに裏で先に作るので、「次の問題」はすぐ出る（PC版・スマホ版とも）": "Every problem is checked to be solvable before it is shown, and Show the answer lays out the solution. Problems are built in the background while you play, so Next problem comes up right away (desktop and mobile).",
 "出現位置がふさがっているときに、1段上（21段目）に出すようにした。真ん中の20段目が埋まっていても、ぷよテトと同じようにその上にミノが出るので、すぐにゲームオーバーにならない（PC版・スマホ版とも）": "When the spawn position is blocked, the piece now appears one row higher (row 21). With the middle of row 20 filled the piece still comes out above it, just as in Puyo Puyo Tetris, instead of ending the game at once (both the desktop and mobile builds).",
+"切り替えると、先に作ってあった問題は捨てて、新しい設定で作り直す。自分で準備中にラインを消しても失敗にはならず、TSD以上を打てばクリア。OFFのときはこれまでと同じ": "Switching it discards the problems prepared in advance and builds new ones with the new setting. Clearing lines yourself during setup is not a failure — you still clear the problem by landing a TSD or better. With it off, nothing changes.",
 "初期値に戻す": "Reset to default",
 "判定": "Check",
 "判定の結果に手数も出すようにした（「パフェできます（7手・106ms）」）": "The check result now includes the number of moves (\"Perfect Clear possible (7 moves, 106ms)\").",
@@ -1444,6 +1484,7 @@ const I18N_EN = {
 "十字 下": "D-pad down",
 "十字 右": "D-pad right",
 "十字 左": "D-pad left",
+"千鳥格子": "Chidorigoshi",
 "参考画像を見ながら練習したい": "Practise while looking at a picture",
 "反時計回り回転": "Rotate counter-clockwise",
 "反転の下に 「記録」「復元」 を追加。同じ場面を何度も練習するための控え": "Added Save and Restore below Mirror, a backup for practising the same position again and again.",
@@ -1462,9 +1503,11 @@ const I18N_EN = {
 "同じ場面を何度も練習するときは、「記録」で覚えてから「復元」で呼び戻します。": "To practise the same situation again and again, keep it with Save and bring it back with Load.",
 "同じ盤面・同じ残りミノは記憶して再探索しない。置き方の列挙結果も盤面ごとに使い回す": "The same board with the same remaining pieces is remembered and not searched again, and the list of placements is reused per board.",
 "名前（省略可）": "Name (optional)",
+"問題が作れませんでした\nもう一度押してください": "Could not build a problem.\nPress it again.",
 "問題が作れませんでした。もう一度押してください": "Could not build a problem. Press it again.",
 "問題ごとに向きを決めます": "Decided for each problem",
 "問題ごとに決めます": "Decided for each problem",
+"問題を作っています…": "Building a problem…",
 "回転ボタンを押したまま次のミノが出ると、出た瞬間に回ります。押しっぱなしにしておけばミノごとに効きます": "Hold a rotate button as the next piece appears and it spawns already rotated. Keep it held and it applies to every piece.",
 "回転ボタンを押したまま次のミノが出ると、出た瞬間に回ります。押しっぱなしにしておけばミノごとに効きます。硬直（ARE）が0Fでも使えます": "Hold a rotate button as the next piece appears and it spawns already rotated. Keep it held and it applies to every piece. Works even when the entry delay (ARE) is 0F.",
 "地形がほとんど無い盤面で「できない」ことを証明する場合だけ、3秒では終わらないことがある。": "Only when proving that an almost empty board has no solution can it take longer than three seconds.",
@@ -1557,6 +1600,7 @@ const I18N_EN = {
 "抜く数を選んでからランダムに決める方式に変更": "You now choose how many to remove and the pieces are drawn at random.",
 "押している間だけ、盤面のタップ・なぞりでブロックを置けます。もう一度押すと切れます": "While it is on, tapping or swiping the board places blocks. Press it again to turn it off.",
 "押すたびに、自由落下を動かす／止める（落下設定の値はそのまま）。開いた直後は止まっています": "Each tap starts or stops the piece falling on its own (the gravity value stays). It starts paused.",
+"押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます。遊んでいるときに押すと、パズルを終わります": "Opens a menu where you choose PC puzzle or Donation puzzle. Press it while playing to end the puzzle.",
 "掘って受けるか、相殺して返すかの練習に。秒数は0.1刻みで変えられます。": "For practising whether to dig or to offset and hit back. The time can be changed in 0.1 s steps.",
 "探索はいつも「下から (消える行数+4) 行」だけを切り出して行う。": "The search always works on just the bottom (cleared rows + 4) rows.",
 "探索中…": "Searching...",
@@ -1584,6 +1628,7 @@ const I18N_EN = {
 "更新履歴・ツールチップ・ダイアログを含め、画面に出る文言をすべて英語にした（807語）": "Everything on screen is translated, including the version history, the tooltips and the dialogs (807 entries).",
 "最初からHOLDに入れておくミノ": "The piece to start with in Hold",
 "最初の状態に戻して、パフェ探索の手順を出します": "Puts the problem back to the start and shows the PC finder’s solution",
+"最初の状態に戻して、見つけてある手順を出します": "Resets to the starting position and shows the solution that was found.",
 "最後にIミノを立てて4ライン同時消しで決めるパフェ（QPC）です。": "A Perfect Clear finished with a vertical I for a Tetris (QPC).",
 "最後まで受けきったときは 「やったー！」 を出して、ゲームオーバーと同じように終了する（「もう一度」「TD対策を再開」から再開できる）": "Surviving to the end now shows Nice! and finishes like a game over, with Again and Resume TD defense to start over.",
 "最後をテトリス（4ライン同時消し）で締める手順だけを出します。並びは速度重視。ここで選ぶと設定にも残り、次の探索でもQPCがあればQPCから出します": "Shows only solutions that finish with a Tetris, sorted by speed. Choosing it here is remembered, so later searches show a QPC again whenever one exists.",
@@ -1612,6 +1657,8 @@ const I18N_EN = {
 "段": " rows",
 "決まったミノから始めたい": "Start from a particular piece",
 "消したライン数": "Lines cleared",
+"渡されたミノを全部使わないと解けない問題を出します。たまに中盤テンプレの形も出ます": "Every problem needs all the pieces you are given. Midgame setups appear now and then.",
+"準備のミノ{0}個のあと、Tスピンダブルを打つ問題を出します": "Deals {0} setup pieces, then a T-spin double.",
 "準理想形": "Near-ideal",
 "溜まり": "Pending",
 "溜まりが 30段以上になったら、相殺を待たずに一気に積んでゲームオーバーにする": "Once 30 or more rows are pending, they all rise at once without waiting for an offset, ending the game.",
@@ -1665,6 +1712,8 @@ const I18N_EN = {
 "盤面サイズ・NEXT/HOLD・メニューの3つを 「配置編集」ONのときだけ表示するようにした": "Board size, NEXT/HOLD and menus are now shown only while Edit layout is on.",
 "盤面・ミノ順・B2Bなどをゲーム開始時と同じ状態にリセットする": "Reset the board, piece order, B2B and the rest to the state at the start of a game",
 "盤面下の予告に、せりあがりまでの残り秒数を「次」と「溜まり」の間に出すようにした（TD中空け対策・時間経過タイプの両方）": "The warning below the board now shows the seconds until the next rise, between Next and Pending (for both TD defense and the over-time type).",
+"目標：\nTスピン{0}回": "Goal:\n{0} T-spins",
+"目標：\nTスピンダブル": "Goal:\nT-spin double",
 "相手のTST→TSD→RENを再現して、受け方を練習します": "Reproduces an opponent's TST → TSD → REN so you can practise taking it",
 "相手の攻撃を受ける練習": "Practise taking attacks",
 "相殺": "Offset",
@@ -2174,12 +2223,12 @@ if (document.readyState === 'loading') {
     <div class="dpc-side-row" data-ui="dpc">
       <button class="side-btn" style="flex:1;min-width:0;white-space:nowrap;"
         title="DPCセット。選んだミノをHOLDした状態にして、ミノの順番をリセットします"
-        onclick="if(!gameOver)openDpc()">DPC</button>
-      <button class="side-btn again" id="dpcAgainBtn" onclick="if(!gameOver)repeatDpc()">↻</button>
+        onclick="quitPuzzle();if(!gameOver)openDpc()">DPC</button>
+      <button class="side-btn again" id="dpcAgainBtn" onclick="quitPuzzle();if(!gameOver)repeatDpc()">↻</button>
     </div>
     <div class="dpc-side-row" data-ui="miss">
-      <button class="side-btn" style="flex:1;" onclick="openMiss()">ミノ欠け</button>
-      <button class="side-btn again" id="missAgainBtn" onclick="repeatMiss()">↻</button>
+      <button class="side-btn" style="flex:1;" onclick="quitPuzzle();openMiss()">ミノ欠け</button>
+      <button class="side-btn again" id="missAgainBtn" onclick="quitPuzzle();repeatMiss()">↻</button>
     </div>
     <div data-ui="pcSearch" style="width:100%;margin-top:2px;">
       <button class="side-btn" style="width:100%;" onclick="searchPerfectClear()"
@@ -2189,11 +2238,14 @@ if (document.readyState === 'loading') {
         onclick="openPcSteps()">手順を見る</button>
     </div>
     <div data-ui="puzzle" style="width:100%;margin-top:2px;">
-      <button class="side-btn" id="puzzleBtn" style="width:100%;"
+      <button class="side-btn" id="puzzleMenuBtn" style="width:100%;"
+        title="パフェパズルとドネイトパズルのどちらで遊ぶかを選びます"
+        onclick="togglePuzzleMenu()">パズル<span id="puzzleArrow">▼</span></button>
+      <div id="puzzleMenu" style="display:none;">
+      <button class="side-btn" id="puzzleBtn" style="width:100%;margin-top:2px;"
         title="パフェができる問題を自動で作ります。出されたミノだけを使って、盤面を空にしてください"
         onclick="togglePuzzle()">パフェパズル</button>
       <div id="puzzlePanel" style="display:none;">
-        <div id="puzzleMsg"></div>
         <div id="puzzleLevelRow"></div>
         <div class="dpc-side-row">
           <button class="side-btn" id="puzzlePrevBtn" style="flex:1;" title="1つ前に出した問題に戻ります"
@@ -2203,6 +2255,22 @@ if (document.readyState === 'loading') {
         </div>
         <button class="side-btn" id="puzzleAnsBtn" style="width:100%;margin-top:2px;"
           title="最初の状態に戻して、パフェ探索の手順を出します" onclick="puzzleAnswer()">答えを見る</button>
+      </div>
+      <button class="side-btn" id="donateBtn" style="width:100%;margin-top:2px;"
+        title="くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。打ったあと、ふさいだ穴がまた開くのがドネイトです"
+        onclick="toggleDonate()">ドネイトパズル</button>
+      <div id="donatePanel" style="display:none;">
+        <div id="donateLevelRow"></div>
+        <div id="donateGoal" style="display:none;font-size:9px;letter-spacing:-0.5px;white-space:pre-line;line-height:1.3;margin-top:5px;text-align:center;"></div>
+        <div class="dpc-side-row">
+          <button class="side-btn" id="donatePrevBtn" style="flex:1;" title="1つ前に出した問題に戻ります"
+            onclick="prevPuzzle()">前の問題</button>
+          <button class="side-btn" style="flex:1;" title="新しい問題を作ります"
+            onclick="nextPuzzle()">次の問題</button>
+        </div>
+        <button class="side-btn" id="donateAnsBtn" style="width:100%;margin-top:2px;"
+          title="最初の状態に戻して、見つけてある手順を出します" onclick="puzzleAnswer()">答えを見る</button>
+      </div>
       </div>
     </div>
     <button class="side-btn" id="dekaModeBtn" data-ui="deka" onclick="toggleDekaMode()" style="margin-top:2px;">デカミノ</button>
@@ -2631,7 +2699,7 @@ if (document.readyState === 'loading') {
         <li>ゴースト・軸表示・グリッド・配置編集 … 画面の見た目とボタンの配置</li>
         <li>落下設定 … 自然に落ちる速さ（0G＝落ちない、20G＝一瞬で下まで）</li>
         <li>地形編集・⇄ 反転・記録・復元 … 地形まわり</li>
-        <li>DPCセット・ミノ欠け・パフェ探索・パフェパズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります</li>
+        <li>DPCセット・ミノ欠け・パフェ探索・パズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります</li>
         <li>カンペ画像 … 参考画像や開幕テンプレートを画面に重ねて出します</li>
         <li>リセット・地形のみ・ミノ順のみ … やり直し</li>
         <li>⚙ 設定 … スキン・操作まわりの細かい設定、画面に出すボタンの選択</li>
@@ -2708,8 +2776,12 @@ if (document.readyState === 'loading') {
             <td>選んだミノを最初の1巡から抜いて、ゲームを最初から始めます</td></tr>
         <tr><th>↻</th>
             <td>前回選んだミノで、もう一度セットし直します</td></tr>
+        <tr><th>パズル</th>
+            <td>押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます。遊んでいるときに押すと、パズルを終わります</td></tr>
         <tr><th>パフェパズル</th>
             <td>パフェができる問題を自動で作ります。難しさを選べ、「前の問題」「次の問題」「答えを見る」で進めます</td></tr>
+        <tr><th>ドネイトパズル</th>
+            <td>くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさを選べ、「むずかしい」は渡されたミノを全部使わないと解けず、たまにSTSDなど中盤テンプレの形（Tスピンを2〜3回）も出ます。「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます</td></tr>
         <tr><th>パフェ探索</th>
             <td>いまの地形と、操作中・HOLD・NEXTのミノだけでパーフェクトクリアができるかを調べます</td></tr>
         <tr><th>手順を見る</th>
@@ -2765,7 +2837,9 @@ if (document.readyState === 'loading') {
         <tr><th>パーフェクトクリアの練習</th>
             <td>パフェ探索。組めるときは「手順を見る」で置き方が出ます</td></tr>
         <tr><th>パフェの手順を自分で考えたい</th>
-            <td>パフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます</td></tr>
+            <td>「パズル」のパフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます</td></tr>
+        <tr><th>ドネイトを練習したい</th>
+            <td>「パズル」のドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます</td></tr>
         <tr><th>相手の攻撃を受ける練習</th>
             <td>せりあがり。間隔と穴の出かたを決められます。TD中空け対策 は相手の TST → TSD → REN を再現します</td></tr>
         <tr><th>決まったミノから始めたい</th>
@@ -2803,6 +2877,14 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.1 / 2.24.1</span><span class="vl-date">2026-12-20</span></div><ul><li>パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.0 / 2.24.0</span><span class="vl-date">2026-12-20</span></div><ul><li>ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした</li><li>「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.24.0 / 2.23.0</span><span class="vl-date">2026-12-20</span></div><ul><li>テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.23.0 / 2.22.0</span><span class="vl-date">2026-12-20</span></div><ul><li>「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）</li><li>パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.22.0 / 2.21.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.21.0 / 2.20.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）</li><li>パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）</li><li>2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.20.0 / 2.19.0</span><span class="vl-date">2026-11-28</span></div><ul><li>ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される</li><li>切り替えると、先に作ってあった問題は捨てて、新しい設定で作り直す。自分で準備中にラインを消しても失敗にはならず、TSD以上を打てばクリア。OFFのときはこれまでと同じ</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.19.0 / 2.18.0</span><span class="vl-date">2026-11-28</span></div><ul><li>「ドネイトパズル」を追加。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で出す。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさは準備のミノの数で、やさしい2個／ふつう3個／むずかしい4個から選べる</li><li>出す前に、手順どおりに置けば必ず解けることを確かめている。詰まったら「答えを見る」で手順が出る。問題は遊んでいるあいだに裏で先に作るので、「次の問題」はすぐ出る（PC版・スマホ版とも）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.18.0 / 2.17.0</span><span class="vl-date">2026-11-28</span></div><ul><li>パフェパズルに「ILSZパフェ積み」を追加。左にL・S・Z、右端に縦のIを置いた形（空き24マス）から始め、6手でパフェを作る。配られるのは、1巡目の残りのT・O・Jを順番ランダムに並べたものと、続く巡のミノ4個の計7個で、ホールドも使える</li><li>出す前に、その7個で本当にパフェが作れることを探索で確かめている（作れない並びは引き直す）。「答えを見る」で手順が出る。左右反転は設定に従い、反転すると残りはT・O・Lになる（Iミノホールドの設定は使わない）</li></ul></div>
 <div class="vl-item vl-patch"><div class="vl-head"><span class="vl-no">v2.17.1 / 2.16.1</span><span class="vl-date">2026-11-16</span></div><ul><li>スマホ版のせりあがりで、2段以上まとめて上がるときの穴継続率をPC版と同じにした。「複数段にする」がOFFでも、ライン設定の「複数段のときの穴継続率」を使う</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.17.0 / 2.16.0</span><span class="vl-date">2026-11-16</span></div><ul><li>スマホ版のせりあがりに「ライン設定」を追加。PC版と同じもので、1回のせりあがりで何段上げるかを段数ごとの割合で決められる。複数段のときの穴継続率も別に決められる。設定はPC版と共通</li><li>せりあがりの予告「次 ○段」が、英語表示で2段以上のとき日本語のまま出ていたのを修正</li></ul></div>
@@ -4878,6 +4960,7 @@ let puzzleId     = 'normal';   // 選んでいる難易度
 let puzzleStart  = null;       // いまの問題の最初の状態（やり直しと答え合わせに使う）
 let puzzleOver   = false;      // いまの問題は決着済みか
 let puzzleNextTimer = null;    // クリアを少し見せてから次の問題へ進むためのタイマー
+let puzzleKind  = 'pc';        // 動かしているパズルの種類。'pc'＝パフェパズル / 'donate'＝ドネイトパズル
 
 // 向きちがいも含めた、ミノの形の一覧。左上そろえの相対座標で持つ
 let puzzleShapeList = null;
@@ -5072,6 +5155,7 @@ function puzzleResume(){ cancelAnimationFrame(rafId); rafId=requestAnimationFram
 // 作った問題を盤面に乗せる
 function puzzleApply(p){
   clearTimeout(puzzleNextTimer);
+  donateWaiting=false;   // ドネイトパズルの出題待ちは、これで終わり
   clearPcResult(); closePcSteps();
   board=Array.from({length:TROW},()=>new Array(COLS).fill(null));
   for(let r=0;r<p.rows;r++) for(let c=0;c<COLS;c++) board[TROW-p.rows+r][c]=p.grid[r][c];
@@ -5103,6 +5187,7 @@ function puzzleRestore(){
 // 設置のたびに呼ばれる。決着が付いたら true
 function puzzleJudge(){
   if(!puzzleMode||puzzleOver) return false;
+  if(puzzleKind==='donate') return donateJudge();
   const empty=board.every(row=>row.every(v=>!v));
   if(!empty && (nextQ.length||holdType!==null)) return false;   // HOLDが残っていればまだ打てる
   puzzleOver=true; gameOver=true;            // 次のミノは出さず、操作も止める
@@ -5119,38 +5204,52 @@ function puzzleJudge(){
 
 // 盤面の上に文字を出す。ふだんのライン消去の文字と同じ場所・同じ出かた
 let puzzleMsgTimer=null;
-function puzzleFieldMsg(text,color){
-  const el=document.getElementById('puzzleField');
-  if(!el) return;
-  el.textContent=T(text);
-  el.style.color=color;
-  el.style.opacity='1';
-  if(puzzleMsgTimer) clearTimeout(puzzleMsgTimer);
-  puzzleMsgTimer=setTimeout(()=>{el.style.opacity='0';},1200);
+// small は「クリア！」より小さく出す。ms は出しておく時間で、0 なら消すまで出し続ける
+function puzzleFieldMsg(text, color, small, ms) {
+  const el = document.getElementById('puzzleField');
+  if (!el) return;
+  el.textContent = T(text);
+  el.classList.toggle('small', !!small);
+  el.style.color = color;
+  el.style.opacity = '1';
+  if (puzzleMsgTimer) clearTimeout(puzzleMsgTimer);
+  puzzleMsgTimer = ms === 0 ? null : setTimeout(() => { el.style.opacity = '0'; }, ms || 1200);
+}
+// 小さいほうの文字（失敗・作成中など）が出ていれば消す。「クリア！」は自分で消えるので触らない
+function puzzleFieldHide() {
+  const el = document.getElementById('puzzleField');
+  if (!el || !el.classList.contains('small')) return;
+  if (puzzleMsgTimer) { clearTimeout(puzzleMsgTimer); puzzleMsgTimer = null; }
+  el.style.opacity = '0';
+}
+
+// パズルのお知らせ（作成中・失敗・作れなかった）。「クリア！」と同じく盤面の上に重ねて出す
+function puzzleNotice(kind, failText) {
+  if (kind === 'wait')      puzzleFieldMsg('問題を作っています…', '#d1d5db', true, 0);
+  else if (kind === 'fail') puzzleFieldMsg(failText, '#f87171', true, 2500);
+  else if (kind === 'none') puzzleFieldMsg('問題が作れませんでした\nもう一度押してください', '#f87171', true, 4000);
+  else puzzleFieldHide();
 }
 
 // 画面の表示を、いまの状態に合わせる
 function puzzleHud(kind){
+  const pcOn=puzzleMode&&puzzleKind==='pc';
   const btn=document.getElementById('puzzleBtn');
   if(btn){
-    btn.style.background  = puzzleMode?'#16a34a':'';
-    btn.style.borderColor = puzzleMode?'#22c55e':'';
-    btn.style.color       = puzzleMode?'#fff':'';
+    btn.style.background  = pcOn?'#16a34a':'';
+    btn.style.borderColor = pcOn?'#22c55e':'';
+    btn.style.color       = pcOn?'#fff':'';
   }
   const panel=document.getElementById('puzzlePanel');
-  if(panel) panel.style.display = puzzleMode?'':'none';
-  const msg=document.getElementById('puzzleMsg');
-  if(msg){
-    if(kind==='clear'){ msg.textContent=''; }   // クリアの文字は盤面のほうに出す
-    else if(kind==='fail'){ msg.textContent='空になりませんでした'; msg.style.color='#f87171'; }
-    else if(kind==='none'){ msg.textContent='問題が作れませんでした。もう一度押してください'; msg.style.color='#f87171'; }
-    else { msg.textContent=''; }   // 打っている間は何も出さない
-  }
+  if(panel) panel.style.display = pcOn?'':'none';
   // パズル中は使えないボタンを薄くして、押せないことが分かるようにする
   document.querySelectorAll('.no-puzzle').forEach(b=>{ b.disabled=puzzleMode; b.style.opacity=puzzleMode?'0.35':''; });
   const prev=document.getElementById('puzzlePrevBtn');
   if(prev){ const ok=puzzleAt>0; prev.style.opacity=ok?'':'0.45'; prev.disabled=!ok; }
   renderPuzzleLevels();
+  donateHud(puzzleKind==='donate'?kind:undefined);
+  if (puzzleKind === 'pc') puzzleNotice(kind, '空になりませんでした');
+  puzzleMenuStyle();
 }
 
 // 「2〜4」「4」のような段数の表記
@@ -5180,22 +5279,86 @@ function setPuzzleLevel(id){
 }
 
 // モードの出入り
+// 「パズル」ボタン。押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べる
+function puzzleMenuOpen() {
+  const box = document.getElementById('puzzleMenu');
+  return !!box && box.style.display === 'block';
+}
+function setPuzzleMenuOpen(open) {
+  const box = document.getElementById('puzzleMenu');
+  if (!box) return;
+  box.style.display = open ? 'block' : 'none';
+  const arrow = document.getElementById('puzzleArrow');
+  if (arrow) arrow.textContent = open ? '▲' : '▼';
+  puzzleMenuStyle();
+}
+// 遊んでいる間は緑。畳んでいてもパズル中だと分かるようにする
+function puzzleMenuStyle() {
+  const b = document.getElementById('puzzleMenuBtn');
+  if (!b) return;
+  b.style.background  = puzzleMode ? '#16a34a' : (puzzleMenuOpen() ? '#374151' : '');
+  b.style.borderColor = puzzleMode ? '#22c55e' : '';
+  b.style.color       = puzzleMode ? '#fff' : '';
+}
+// 遊んでいるパズルをやめて、ふつうの練習に戻す。「パズル」ボタンと、ほかの練習のボタンから呼ぶ
+function quitPuzzle() {
+  if (!puzzleMode) return;
+  stopPuzzle();
+  closePuzzleMenu();
+}
+function togglePuzzleMenu() {
+  if (puzzleMode) { quitPuzzle(); return; }   // 遊んでいる間は、押すと終わる
+  const open = !puzzleMenuOpen();
+  if (open) closeDigPanel();
+  setPuzzleMenuOpen(open);
+  // 列の下のほうに出るので、画面の外なら見えるところまで送る
+  const box = document.getElementById('puzzleMenu');
+  if (open && box.scrollIntoView) box.scrollIntoView({ block:'nearest' });
+}
+// 他のモードを触ったら畳む
+function closePuzzleMenu() { setPuzzleMenuOpen(false); }
+// ドネイトパズルの出入り。パフェパズルと同じ作法
+function toggleDonate(){
+  closeDigPanel();
+  if(puzzleMode){ const was=puzzleKind; stopPuzzle(); if(was==='donate') return; }
+  // ほかのモードとは同時に使えない
+  if(renMode) toggleRenMode();
+  if(dekaMode) toggleDekaMode();
+  if(digMode) toggleDigMode();
+  puzzleKind='donate'; puzzleLog=[]; puzzleAt=-1;
+  puzzleMode=true;
+  setPuzzleMenuOpen(true);   // ほかのモードを終わらせたときに畳まれるので、開き直す
+  if(!donateNext()){ puzzleMode=false; puzzleHud(); donateHud('none'); return; }
+  // 難しさや「次の問題」は列の下のほうに出る。画面の外なら見えるところまで送る
+  const dp=document.getElementById('donatePanel');
+  if(dp && dp.scrollIntoView) dp.scrollIntoView({block:'nearest'});
+}
+function donateBtnStyle(on){
+  const b=document.getElementById('donateBtn');
+  if(!b) return;
+  b.style.background  = on?'#16a34a':'';
+  b.style.borderColor = on?'#22c55e':'';
+  b.style.color       = on?'#fff':'';
+}
 function togglePuzzle(){
   closeDigPanel();
-  if(puzzleMode){ stopPuzzle(); return; }
+  if(puzzleMode){ const was=puzzleKind; stopPuzzle(); if(was==='pc') return; }
   puzzleId=opts.puzzleLevel||'normal';   // 設定で決めた難しさから始める
   // ほかのモードとは同時に使えない
   if(renMode) toggleRenMode();
   if(dekaMode) toggleDekaMode();
   if(digMode) toggleDigMode();
+  stopDonate(); puzzleKind='pc'; puzzleLog=[]; puzzleAt=-1;
   puzzleMode=true;
-  if(!nextPuzzle()){ puzzleMode=false; puzzleHud(); return; }
+  setPuzzleMenuOpen(true);   // ほかのモードを終わらせたときに畳まれるので、開き直す
+  if(!nextPuzzle()){ puzzleMode=false; puzzleHud('none'); return; }
   // 難しさや「次の問題」は列の下のほうに出る。画面の外なら見えるところまで送る
   const pp=document.getElementById('puzzlePanel');
   if(pp && pp.scrollIntoView) pp.scrollIntoView({block:'nearest'});
 }
 function stopPuzzle(){
   clearTimeout(puzzleNextTimer);
+  stopDonate(); puzzleKind='pc';
   puzzleMode=false; puzzleOver=false;
   puzzleStart=null; puzzleLog=[]; puzzleAt=-1; gameOver=false;
   puzzleHud();
@@ -5208,6 +5371,7 @@ const PUZZLE_LOG_MAX = 30;
 
 // 新しい問題を出す。控えに次の問題が残っていれば、それを出す
 function nextPuzzle(){
+  if(puzzleKind==='donate') return donateNext();
   if(puzzleAt>=0 && puzzleAt<puzzleLog.length-1){
     puzzleAt++; puzzleApply(puzzleLog[puzzleAt]); return true;
   }
@@ -5229,10 +5393,819 @@ function retryPuzzle(){ puzzleRestore(); }
 // 答えを見る: 最初の状態に戻してから、いつものパフェ探索にかける
 function puzzleAnswer(){
   if(!puzzleStart) return;
+  if(puzzleKind==='donate'){ donateAnswer(); return; }
   puzzleRestore();
   pcAutoOpen=true;
   searchPerfectClear();
 }
+
+// ===== ドネイトパズル =====
+// 「ドネイト」＝開いているくぼみをミノでいったんふさいで Tスピンの屋根にし、
+// Tスピンでラインを消すと、ふさいだ穴がまた開く、という組み方。
+// 問題は自動で作る。地形をランダムに作り、パフェ探索と同じ置き場所の列挙で
+// 「準備のミノを k 個置いてから Tスピンダブル以上を打つ」手順を探して、
+// ドネイトの3条件を満たすものだけを出す。探索で解けると確かめてから出すので、必ず解ける。
+//   1. 開始盤面に「上が開いているくぼみのマス X」がある
+//   2. Tを置く直前、X の上にブロックがある（準備のミノでふさいだ）
+//   3. Tスピンで消したあと、X はまた上が開いている
+
+const DONATE_LEVELS = [
+  { id:'easy',   name:'やさしい',   give:2 },
+  { id:'normal', name:'ふつう',     give:3 },
+  { id:'hard',   name:'むずかしい', give:4 },
+];
+const DONATE_KEY = 'tetren_donate_level';
+const DONATE_NOCLEAR_KEY = 'tetren_donate_noclear';   // 「ライン消去なし」（'1'＝ON）
+let donateNoclear = (function () {
+  try { return localStorage.getItem(DONATE_NOCLEAR_KEY) === '1'; } catch (e) {}
+  return false;
+})();
+let donateId = (function () {
+  try { const v = localStorage.getItem(DONATE_KEY); if (DONATE_LEVELS.some(l => l.id === v)) return v; } catch (e) {}
+  return 'normal';
+})();
+let donateReady = null;       // 裏で先に作っておいた次の問題
+let donateTimer = null;       // その作業のタイマー
+let donateStat = { made: 0, tried: 0, ms: 0 };   // 作った数・試した地形の数・かかった時間（調整用）
+
+// 開始盤面を作る。1〜3段のおじゃま（穴は1列）の上に、高さ3〜7段ほどの凸凹。
+// 列ごとの高さで決めるので、宙に浮いたブロックは無く、揃っている行も無い（穴の列はずっと空き）
+function donateTerrain() {
+  const rnd = n => Math.floor(Math.random() * n);
+  const g = 1 + rnd(3), hc = 1 + rnd(COLS - 2);
+  const maxT = 3 + rnd(5);
+  const t = new Array(COLS).fill(0);
+  let h = 1 + rnd(maxT);
+  for (let c = 0; c < COLS; c++) {
+    if (c === hc) continue;
+    h = Math.max(1, Math.min(maxT, h + rnd(7) - 3));
+    t[c] = h;
+  }
+  // 穴の列の両どなりは、おじゃまの上に「あと1段ぶん」だけ空けておくことが多い
+  // （穴の列に Tスピンを入れて、おじゃまの段ごと消せる形にするため）
+  const m = rnd(4);
+  if (m !== 0) { t[hc - 1] = 0; if (m !== 1) t[hc + 1] = 0; }
+  if (Math.max(...t) < 3) return null;
+  // 段差（となりあう列で2段以上ちがう）が要る。ふさぐ相手がいるため
+  let step = false;
+  for (let c = 0; c + 1 < COLS; c++) if (c !== hc && c + 1 !== hc && Math.abs(t[c] - t[c + 1]) >= 2) step = true;
+  if (!step) return null;
+  const heights = t.map((v, c) => c === hc ? 0 : g + v);
+  const rows = Math.max(...heights);
+  const grid = Array.from({ length: rows }, () => new Array(COLS).fill(null));
+  for (let c = 0; c < COLS; c++)
+    for (let k = 0; k < heights[c]; k++) grid[rows - 1 - k][c] = GARBAGE_COLOR;
+  return { rows, grid, g };
+}
+
+// 地形 grid から、探索用のビット盤面（上に PC_PAD 行の余白）を作る
+function donateBits(grid, rows) {
+  const f = new Array(rows + PC_PAD).fill(0);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++)
+    if (grid[r][c]) f[PC_PAD + r] |= (1 << c);
+  return f;
+}
+
+// 1つの地形について、ドネイトの手順を探す。k = 準備のミノの数。
+// （k=1 だと、1個のミノで「穴をふさぐ」と「屋根になる」を同時にやることになり、
+//   実測では2700地形を探しても1つも無かった。そのため最少は2個）
+// 見つかれば { types:[準備のミノ…], path:[手…（最後がT）] }。なければ null
+function donateSearch(f0, k, deadline, noclear) {
+  const H = f0.length, cache = new Map();
+  const bitAt = (f, r, c) => !!(f[r] & (1 << c));
+  // 準備なしでTだけでTSDが打てる問題はつまらないので捨てる
+  for (const pl of pcPlacements(f0, 'T', cache)) if (pl.tspin === 'full' && pl.clears >= 2) return null;
+  // 条件1: 上が開いていて、くぼみの中（左右どちらかが埋まっている）の空きマス
+  let xs = [];
+  for (let c = 0; c < COLS; c++) {
+    let top = 0; while (top < H && !bitAt(f0, top, c)) top++;
+    for (let y = 0; y < top; y++)
+      if ((c > 0 && bitAt(f0, y, c - 1)) || (c < COLS - 1 && bitAt(f0, y, c + 1))) xs.push([y, c, y]);
+  }
+  if (!xs.length) return null;
+  const clearedRows = (f, cells) => {
+    const g = f.slice();
+    for (const [r, c] of cells) g[r] |= (1 << c);
+    const cl = [];
+    for (let y = 0; y < H; y++) if (g[y] === PC_FULL_ROW) cl.push(y);
+    return cl;
+  };
+  // 消えた行のぶん X は下がる。ミノが X を埋めたら、その X は捨てる
+  const advance = (list, cells, cl) => {
+    const out = [];
+    for (const [r, c, r0] of list) {
+      if (cells.some(p => p[0] === r && p[1] === c)) continue;
+      let n = 0; for (const y of cl) if (y > r) n++;
+      out.push([r + n, c, r0]);
+    }
+    return out;
+  };
+  // Tの4マスを足して2行以上そろう、Tスピンの形の置き方（向き・位置）が有るか。
+  // たどり着けるかは見ない、探索を軽くするための足切り
+  const T_CELLS = PIECE_DEF.T.cells;
+  const tCan = f => {
+    for (let y = 0; y < H; y++) {
+      const m = PC_FULL_ROW & ~f[y];
+      if (!m || pcPopcount(m) > 3) continue;
+      const c0 = Math.round(Math.log2(m & -m));
+      for (let st = 0; st < 4; st++) {
+        const cs = T_CELLS[st];
+        for (let i = 0; i < 4; i++) {
+          const r0 = y - cs[i][0], c1 = c0 - cs[i][1];
+          let ok = true; const add = {};
+          for (let j = 0; j < 4 && ok; j++) {
+            const rr = r0 + cs[j][0], cc = c1 + cs[j][1];
+            if (cc < 0 || cc >= COLS || rr < 0 || rr >= H || (f[rr] & (1 << cc))) ok = false;
+            else add[rr] = (add[rr] | 0) | (1 << cc);
+          }
+          if (!ok) continue;
+          let n = 0;
+          for (const rr in add) if ((f[rr] | add[rr]) === PC_FULL_ROW) n++;
+          if (n < 2) continue;
+          // Tスピンになる置き方だけ（四隅のうち3つ以上がふさがり、下に動かせない）
+          const blk = (rr, cc) => cc < 0 || cc >= COLS || rr >= H || (rr >= 0 && !!(f[rr] & (1 << cc)));
+          let cn = 0;
+          if (blk(r0, c1)) cn++; if (blk(r0, c1 + 2)) cn++; if (blk(r0 + 2, c1)) cn++; if (blk(r0 + 2, c1 + 2)) cn++;
+          if (cn >= 3 && !pcFits(f, 'T', st, r0 + 1, c1)) return true;
+        }
+      }
+    }
+    return false;
+  };
+  const kinds = ['I', 'O', 'S', 'Z', 'J', 'L'];
+  const used = new Set(), path = [], leafSeen = new Set();
+  let found = null;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rec = (f, depth, xs, holes) => {
+    if (found || performance.now() > deadline) return;
+    if (depth === k) {
+      // Tを置く直前。屋根が無ければ Tスピンにならない。
+      // また、Tの置き方を数え上げる前に、Tの4マスで2行以上うまる形があるかを軽く見ておく
+      if (holes < 1 || !tCan(f)) return;
+      const lk = pcKey(f);
+      if (leafSeen.has(lk)) return;   // 置く順番ちがいで同じ形になったものは1回だけ見る
+      leafSeen.add(lk);
+      // 条件2: ふさがれている X だけ残す
+      const covered = xs.filter(([r, c]) => { for (let y = 0; y < r; y++) if (bitAt(f, y, c)) return true; return false; });
+      if (!covered.length) return;
+      for (const pl of pcPlacements(f, 'T', cache)) {
+        if (pl.tspin !== 'full' || pl.clears < 2) continue;
+        const after = advance(covered, pl.cells, clearedRows(f, pl.cells));
+        // 条件3: 消したあと、X の上がまた開いている
+        const okx = after.find(([r, c]) => { for (let y = 0; y < r; y++) if (bitAt(pl.g, y, c)) return false; return true; });
+        if (!okx) continue;
+        found = { x: [okx[2], okx[1]], types: path.map(m => m.type),
+                  path: path.concat([{ type: 'T', cells: pl.cells, clears: pl.clears, soft: pl.soft, vertI: false, tspin: 'full' }]) };
+        return;
+      }
+      return;
+    }
+    for (const type of shuffle(kinds.filter(x => !used.has(x)))) {
+      used.add(type);
+      const list = shuffle(pcPlacements(f, type, cache).slice());
+      for (const pl of list) {
+        if (pl.holes > 3) continue;
+        if (noclear && pl.clears > 0) continue;   // 「ライン消去なし」: 準備のミノでラインを消す置き方は捨てる
+        path.push({ type, cells: pl.cells, clears: pl.clears, soft: pl.soft, vertI: pl.vertI, tspin: null });
+        rec(pl.g, depth + 1, advance(xs, pl.cells, clearedRows(f, pl.cells)), pl.holes);
+        path.pop();
+        if (found || performance.now() > deadline) break;
+      }
+      used.delete(type);
+      if (found || performance.now() > deadline) break;
+    }
+  };
+  rec(f0, 0, xs, 0);
+  return found;
+}
+
+// 左右を入れ替える。L↔J と S↔Z も入れ替える
+const DONATE_SWAP = { L:'J', J:'L', S:'Z', Z:'S' };
+function donateMirror(p) {
+  const sw = t => DONATE_SWAP[t] || t;
+  const flipRow = row => row.slice().reverse();
+  return {
+    rows: p.rows, grid: p.grid.map(flipRow), give: p.give.map(sw), hold: null,
+    donate: {
+      ...p.donate, x: p.donate.x && [p.donate.x[0], COLS - 1 - p.donate.x[1]],
+      path: p.donate.path.map(m => ({ ...m, type: sw(m.type), cells: m.cells.map(([r, c]) => [r, COLS - 1 - c]) })),
+    },
+  };
+}
+
+// ----- 「むずかしい」の作り方 -----
+// 地形をランダムに作って解を探すと、ミノが多いぶん「屋根を1個つけて、残りは適当に置く」で
+// 解ける問題が多かった（実測で67%）。そこで、完成形を先に決めて、そこからミノを1個ずつ逆に抜いて
+// 開始盤面にする。最後に「渡したミノが1個でも欠けたら解けない」ことを全部調べてから出す。
+// 中盤テンプレの完成形（上の段から）。w列ぶんだけ書き、左右の余りは埋める。
+//   '#'=埋まっている / '.'=空き / '?'=どちらでもよい / 'X'=下が空いたまま始まってよいブロック
+//   roof=上から何段が屋根の段か（その段の左右は凸凹に積む） / ts=打つTの数
+const DONATE_TPLS = [
+  { name:'STSD',             ts:2, roof:1, rows:['..#', '...', '##.', '#..', '#..'] },
+  { name:'千鳥格子',         ts:2, roof:1, rows:['?#..#', '##...', '#...#', '##.##', '###.#'] },
+  { name:'DT砲',             ts:2, roof:2, rows:['##..', '#...', '#.##', 'X..#', '...#', '#.##', '#.##'] },
+  { name:'TDアタック',       ts:2, roof:2, rows:['..#?', '..##', '...#', '##.#', '#..#', '#X.#', '#.##', '#.##'] },
+  { name:'キングクリムゾン', ts:3, roof:2, rows:['..##', '...#', '##.#', '#..#', '##.#', '##.#', '#..#', '#..#'] },
+  { name:'TSTタワー',        ts:2, roof:3, rows:['..#?', '..##', '...#', '##.#', '#..#', '##.#', '##.#', '#..#', '##.#'] },
+  { name:'ダブルダガー',     ts:2, roof:1, rows:['#..', '...', 'X.#', '...', '#.#'] },
+];
+const DONATE_TPL_RATE = 0.3;     // 中盤テンプレの形を出す割合
+let donatePlan = null;           // いま作ろうとしている形。問題ができるまで変えない（作りやすい形ばかりにしないため）
+
+// 完成形を1つ作る。tp が null なら、Tスピンダブルを1回打つドネイトの形
+function donateShape(tp) {
+  const rnd = n => Math.floor(Math.random() * n);
+  const make = fn => Array.from({ length: COLS }, (_, c) => fn(c));
+  let g, roof, hc = -1;
+  if (tp) {
+    const w = tp.rows[0].length, at = rnd(COLS - w + 1);
+    roof = tp.roof;
+    g = tp.rows.map((s, i) => make(c => c >= at && c < at + w ? s[c - at] : i < roof ? '?' : '#'));
+  } else {
+    // Tの2段の下に、別の列の穴 hc がある（＝ミノでふさいだ穴）
+    const c = 1 + rnd(COLS - 2), side = Math.random() < 0.5 ? -1 : 1;
+    hc = c + (Math.random() < 0.5 ? -1 : 1) * (1 + rnd(3));
+    if (hc < 0 || hc >= COLS || hc === c + side) return null;
+    roof = 2;
+    g = [ make(x => x === c || x === c - side || x === hc ? '.' : '?'),
+          make(x => x === c + side ? '#' : x === c || x === c - side || x === hc ? '.' : '?'),
+          make(x => Math.abs(x - c) <= 1 ? '.' : '#'),
+          make(x => x === c ? '.' : '#') ];
+    for (let n = 1 + rnd(3); n > 0; n--) g.push(make(x => x === hc ? '.' : '#'));
+  }
+  // 屋根の段の '?' を、下から積んだ凸凹で決める
+  for (let c = 0; c < COLS; c++) {
+    let up = true;
+    for (let i = roof - 1; i >= 0; i--) {
+      if (g[i][c] !== '?') { up = g[i][c] !== '.'; continue; }
+      const side = (c > 0 && g[i][c - 1] === '#') || (c < COLS - 1 && g[i][c + 1] === '#');
+      up = up && Math.random() < (side ? 0.75 : 0.45);
+      g[i][c] = up ? '#' : '.';
+    }
+  }
+  if (tp) {
+    // いちばん下に、穴の続きを0〜2段足す
+    const open = g[g.length - 1].map((ch, c) => ch === '.' ? c : -1).filter(c => c >= 0);
+    const h = open[rnd(open.length)];
+    for (let n = rnd(3); n > 0; n--) g.push(make(x => x === h ? '.' : '#'));
+  }
+  const bits = want => new Array(PC_PAD).fill(0).concat(g.map(row => row.reduce((m, ch, c) => want(ch) ? m | (1 << c) : m, 0)));
+  const f = bits(ch => ch !== '.');
+  return f.some(m => m === PC_FULL_ROW) ? null : { f: f, xm: bits(ch => ch === 'X'), hc: hc };
+}
+
+// f から、Tだけを ts 回続けて打って、全部フルのTスピン（2ライン以上）にできるか。できればその手順
+function donateChain(f, ts, cache) {
+  if (!ts) return { path: [], g: f };
+  if (!donateTCan(f)) return null;
+  for (const pl of pcPlacements(f, 'T', cache)) {
+    if (pl.tspin !== 'full' || pl.clears < 2) continue;
+    const r = donateChain(pl.g, ts - 1, cache);
+    if (r) return { path: [{ type:'T', cells: pl.cells, h: f.length }].concat(r.path), g: r.g };
+  }
+  return null;
+}
+
+// 行の空きマスの数の早見表
+const DONATE_MISS = Uint8Array.from({ length: PC_FULL_ROW + 1 }, (_, m) => COLS - pcPopcount(m));
+
+// 上の空とつながっている空きマス（ななめも可）。つながっていない所にはミノを入れられない
+function donateSky(f) {
+  const H = f.length, s = new Array(H).fill(0), F = PC_FULL_ROW;
+  const spread = (r, m) => {
+    const e = F & ~f[r];
+    m = (m | s[r]) & e;
+    for (let p = -1; p !== m;) { p = m; m |= ((m << 1) | (m >> 1)) & e; }
+    if (m === s[r]) return false;
+    s[r] = m; return true;
+  };
+  const near = m => (m | (m << 1) | (m >> 1)) & F;
+  spread(0, F);
+  for (let ch = true; ch;) {
+    ch = false;
+    for (let r = 1; r < H; r++) if (spread(r, near(s[r - 1]))) ch = true;
+    if (ch) { ch = false; for (let r = H - 2; r >= 0; r--) if (spread(r, near(s[r + 1]))) ch = true; }
+  }
+  return s;
+}
+
+// 2行以上そろえる Tスピンの形の置き方（向き・位置）が有るか。たどり着けるかは見ない足切り
+function donateTCan(f) {
+  const H = f.length, def = PIECE_DEF.T.cells, miss = DONATE_MISS;
+  let sky = null;
+  for (let y = 0; y + 1 < H; y++) {
+    if (miss[f[y]] > 3) continue;
+    // いっしょにそろう行が、2段以内の下に要る（上の行から順に見るので、下だけでよい）
+    if (miss[f[y + 1]] > 3 && (y + 2 >= H || miss[f[y + 2]] > 3)) continue;
+    const m = PC_FULL_ROW & ~f[y], c0 = 31 - Math.clz32(m & -m);
+    for (let st = 0; st < 4; st++) for (let i = 0; i < 4; i++) {
+      const cs = def[st], r0 = y - cs[i][0], c1 = c0 - cs[i][1];
+      if (!pcFits(f, 'T', st, r0, c1) || pcFits(f, 'T', st, r0 + 1, c1)) continue;
+      // 四隅のうち3つ以上がふさがっていること
+      let cn = 0;
+      for (let q = 0; q < 4; q++) {
+        const r = r0 + (q & 2), c = c1 + (q & 1) * 2;
+        if (c < 0 || c >= COLS || r >= H || (r >= 0 && (f[r] & (1 << c)))) cn++;
+      }
+      if (cn < 3) continue;
+      let n = 0;
+      for (let r = Math.max(0, r0); r < r0 + 3 && r < H; r++) {
+        let add = 0;
+        for (let j = 0; j < 4; j++) if (r0 + cs[j][0] === r) add |= 1 << (c1 + cs[j][1]);
+        if (add && (f[r] | add) === PC_FULL_ROW) n++;
+      }
+      if (n < 2) continue;
+      if (!sky) sky = donateSky(f);
+      for (let j = 0; j < 4; j++) if (r0 + cs[j][0] < 0 || (sky[r0 + cs[j][0]] >> (c1 + cs[j][1]) & 1)) return true;
+    }
+  }
+  return false;
+}
+// いまの盤面で、Tスピン（フル・2ライン以上）が打てるか
+// pcPlacements と同じ動かし方で調べるが、打てると分かった時点で終わる
+function donateTGood(f, cache) {
+  if (!donateTCan(f)) return false;
+  const ck = 'good' + pcKey(f), hit = cache.get(ck);
+  if (hit !== undefined) return hit;
+  cache.n = (cache.n || 0) + 1;      // 調べた回数。多すぎる問題はあきらめる目安にする
+  const def = PIECE_DEF.T.cells, H = f.length, W = COLS + 4;
+  const seen = new Uint8Array(4 * (H + 4) * W), stack = [];
+  const push = (st, r, c, bit) => {
+    const k = (st * (H + 4) + r + 2) * W + c + 2;
+    if (r < -2 || (seen[k] & bit) || !pcFits(f, 'T', st, r, c)) return;
+    seen[k] |= bit; stack.push(st, r, c, bit);
+  };
+  let top = 0; while (top < H && !f[top]) top++;
+  push(0, Math.max(0, top - 4), PIECE_DEF.T.spawnCol, 1);     // 何も無い上のほうは飛ばす
+  let ok = false;
+  while (stack.length && !ok) {
+    const bit = stack.pop(), c = stack.pop(), r = stack.pop(), st = stack.pop(), cs = def[st];
+    if (bit > 1 && !pcFits(f, 'T', st, r + 1, c) && r >= 0) {
+      let n = 0;
+      for (let y = r; y < r + 3 && y < H; y++) {
+        let add = 0;
+        for (let j = 0; j < 4; j++) if (r + cs[j][0] === y) add |= 1 << (c + cs[j][1]);
+        if (add && (f[y] | add) === PC_FULL_ROW) n++;
+      }
+      if (n >= 2 && pcTSpin(f, 'T', st, r, c, true, bit === 4) === 'full') { ok = true; break; }
+    }
+    push(st, r, c - 1, 1); push(st, r, c + 1, 1); push(st, r + 1, c, 1);
+    for (let dir = 1; dir < 4; dir += 2) {
+      const to = (st + dir) % 4, kicks = KICKS[PIECE_DEF.T.kickType][STATE_NAMES[st] + STATE_NAMES[to]];
+      for (let ki = 0; ki < kicks.length; ki++) {
+        const nr = r + kicks[ki][1], nc = c + kicks[ki][0];
+        if (pcFits(f, 'T', to, nr, nc)) { push(to, nr, nc, ki === 4 ? 4 : 2); break; }
+      }
+    }
+  }
+  cache.set(ck, ok);
+  return ok;
+}
+
+// 完成形 f0 から k 個のミノを逆に抜いて、開始盤面を作る。抜くのは、真上から落として置けるミノだけ。
+// clr=true なら「そのミノで1行消えた」ぶんの行も、ときどき挟む
+function donateCarve(f0, xm0, k, clr) {
+  const types = ['I', 'O', 'S', 'Z', 'J', 'L'], used = {}, path = [];
+  let cur = f0.slice(), xm = xm0.slice();
+  // 下が空いているのに上がふさがっている、その量。0になれば開始盤面にしてよい
+  const lid = a => {
+    let s = 0;
+    for (let c = 0; c < COLS; c++) {
+      const b = 1 << c; let n = 0;
+      for (let r = 0; r < a.length; r++) {
+        if (a[r] & b) { if (!(xm[r] & b)) n++; } else if (n) { s += n; break; }
+      }
+    }
+    return s;
+  };
+  for (let left = k; left > 0; left--) {
+    let full = -1;
+    if (clr && Math.random() < 0.25) {
+      let top = 0; while (!cur[top]) top++;
+      full = top + Math.floor(Math.random() * Math.min(4, cur.length - top));
+      cur.splice(full, 0, PC_FULL_ROW); xm.splice(full, 0, 0);
+    }
+    const H = cur.length, lid0 = lid(cur), good = [], any = [];
+    for (const t of types) {
+      if (used[t]) continue;
+      for (let st = 0; st < (t === 'O' ? 1 : 4); st++) {
+        const cs = PIECE_DEF[t].cells[st];
+        for (let r = 0; r < H; r++) for (let c = -2; c < COLS; c++) {
+          let ok = true;
+          for (let i = 0; i < 4 && ok; i++) {
+            const y = r + cs[i][0], x = c + cs[i][1];
+            ok = y < H && x >= 0 && x < COLS && !!(cur[y] & (1 << x));
+          }
+          if (!ok) continue;
+          const a = cur.slice();
+          for (let i = 0; i < 4; i++) a[r + cs[i][0]] &= ~(1 << (c + cs[i][1]));
+          if (full >= 0 && a[full] === PC_FULL_ROW) continue;
+          if (pcFits(a, t, st, r + 1, c)) continue;
+          let y = r; while (y > 0 && pcFits(a, t, st, y - 1, c)) y--;
+          if (y > 0) continue;
+          (lid(a) < lid0 ? good : any).push({ t: t, a: a, cells: cs.map(q => [r + q[0], c + q[1]]) });
+        }
+      }
+    }
+    const pool = lid0 && good.length && (left <= 2 || Math.random() < 0.8) ? good : good.concat(any);
+    if (!pool.length) return null;
+    const m = pool[Math.floor(Math.random() * pool.length)];
+    used[m.t] = true; cur = m.a;
+    path.unshift({ type: m.t, cells: m.cells, h: H });
+  }
+  if (lid(cur)) return null;
+  // 縦に深い溝だらけの地形は不自然なので、となりの列との段差の合計を見ておく
+  const hs = [];
+  for (let c = 0; c < COLS; c++) { let r = 0; while (r < cur.length && !(cur[r] & (1 << c))) r++; hs.push(cur.length - r); }
+  let rough = 0;
+  for (let c = 0; c + 1 < COLS; c++) rough += Math.min(5, Math.abs(hs[c] - hs[c + 1]));
+  return { f: cur, path: path, rough: rough };
+}
+
+// type のミノを f のどこか（たどり着けるかは見ない）に置いたとき、Tスピンが打てるようになることが有るか。
+// 最後の1個の置き場所を全部数え上げるのは重いので、その前の足切りに使う
+function donateLastCan(f, type, cache) {
+  const H = f.length, n = type === 'O' ? 1 : 4, miss = DONATE_MISS;
+  let top = 0; while (top < H && !f[top]) top++;
+  const from = Math.max(0, top - 4), sky = donateSky(f);
+  for (let st = 0; st < n; st++) {
+    const rows = [0, 0, 0, 0];
+    for (const [r, c] of PIECE_DEF[type].cells[st]) rows[r] |= 1 << c;
+    let a = 0, b = 3, all = rows[0] | rows[1] | rows[2] | rows[3], lo = 0;
+    while (!rows[a]) a++; while (!rows[b]) b--; while (!(all >> lo & 1)) lo++;
+    for (let i = a; i <= b; i++) rows[i] >>= lo;
+    all >>= lo;
+    for (let c = 0; (all << c) <= PC_FULL_ROW; c++) {
+      let now = false;
+      for (let r = from - 1; r + b < H; r++) {
+        // r+1 に置けるか（now は r に置けるか）
+        let below = r + 1 + b < H;
+        for (let i = a; i <= b && below; i++) if (r + 1 + i >= 0 && (f[r + 1 + i] & (rows[i] << c))) below = false;
+        let open = false;
+        if (now && !below) for (let i = a; i <= b; i++) if (r + i < 0 || (sky[r + i] & (rows[i] << c))) open = true;
+        if (open) {
+          let full = false, ok;
+          for (let i = a; i <= b; i++) if ((f[r + i] |= rows[i] << c) === PC_FULL_ROW) full = true;
+          if (full) {
+            const g = f.filter(m => m !== PC_FULL_ROW); while (g.length < H) g.unshift(0);
+            ok = donateTGood(g, cache);
+          } else ok = donateTGood(f, cache);
+          for (let i = a; i <= b; i++) f[r + i] &= ~(rows[i] << c);   // 元に戻す
+          if (ok) return true;
+        }
+        now = below;
+      }
+    }
+  }
+  return false;
+}
+
+// 渡したミノのうち need 個だけで（どれでも・どの順番でも）、Tスピンを ts 回決められてしまうか。
+// true=できてしまう / false=できない / null=調べる量が limit を超えた
+function donateTooEasy(f0, types, ts, need, limit) {
+  const cache = new Map();
+  // あと p 個置いて t 回打つには、そろえる行の空きマスが 4×(p+1) 以下の2行が近くに要る。無ければ見込みなし
+  const hope = (f, p, t) => {
+    const H = f.length, M = DONATE_MISS, lim = 4 * (p + 1);
+    let ok = false;
+    for (let y = 0; y < H && !ok; y++) {
+      const a = M[f[y]];
+      if (a < lim) for (let z = y + 1; z < H && z <= y + 2 + p; z++) if (a + M[f[z]] <= lim) { ok = true; break; }
+    }
+    if (!ok || t < 2) return ok;
+    const miss = f.map(m => M[m]).sort((a, b) => a - b);
+    let s = 0;
+    for (let i = 0; i < 2 * t; i++) s += miss[i];
+    return s <= 4 * (p + t);
+  };
+  let layer = new Map([['0|0|' + pcKey(f0), [0, 0, f0]]]);
+  for (let k = 0; ; k++) {
+    for (const [m, t, f] of layer.values()) {      // 回している間に足したものも、続けて見る
+      if (!donateTGood(f, cache)) continue;
+      if (t + 1 >= ts) return true;
+      for (const pl of pcPlacements(f, 'T', cache)) {
+        if (pl.tspin !== 'full' || pl.clears < 2) continue;
+        const key = m + '|' + (t + 1) + '|' + pcKey(pl.g);
+        if (!layer.has(key)) layer.set(key, [m, t + 1, pl.g]);
+      }
+    }
+    if (k >= need) return false;
+    const next = new Map(), p = need - k - 1;
+    for (const [m, t, f] of layer.values()) {
+      if (cache.n > limit) return null;
+      if (!hope(f, p + 1, ts - t)) continue;
+      for (let i = 0; i < types.length; i++) {
+        if (m >> i & 1 || (!p && !donateLastCan(f, types[i], cache))) continue;
+        for (const pl of pcPlacements(f, types[i], cache)) {
+          if (!hope(pl.g, p, ts - t)) continue;
+          if (!p && !donateTCan(pl.g)) continue;
+          const key = (m | 1 << i) + '|' + t + '|' + pcKey(pl.g);
+          if (!next.has(key)) next.set(key, [m | 1 << i, t, pl.g]);
+        }
+      }
+    }
+    layer = next;
+    if (cache.size > 6000) cache.clear();
+  }
+}
+
+// 「むずかしい」の問題を1つ作ってみる。だめなら null
+function donateHardTry(lv) {
+  if (!donatePlan || performance.now() > donatePlan.until) {
+    const tp = Math.random() < DONATE_TPL_RATE ? DONATE_TPLS[Math.floor(Math.random() * DONATE_TPLS.length)] : null;
+    donatePlan = { until: performance.now() + 2500, tp: tp, k: tp && Math.random() < 0.5 ? lv.give - 1 : lv.give };
+  }
+  const tp = donatePlan.tp, k = donatePlan.k, ts = tp ? tp.ts : 1;
+  const s = donateShape(tp);
+  if (!s) return null;
+  const end = donateChain(s.f, ts, new Map());
+  if (!end) return null;
+  // ドネイト: 打ったあとに、ふさいでいた穴がまた開くこと
+  if (!tp) { let r = 0; while (r < end.g.length && !(end.g[r] & (1 << s.hc))) r++; if (r < end.g.length) return null; }
+  let best = null;
+  for (let i = 0; i < 12; i++) {
+    const cv = donateCarve(s.f, s.xm, k, !lv.noclear);
+    if (cv && (!best || cv.rough < best.rough)) best = cv;
+  }
+  if (!best || best.rough > 22) return null;
+  const types = best.path.map(m => m.type);
+  if (donateTooEasy(best.f, types, ts, k - 1, 12000) !== false) return null;
+  // 最初から置き直して、本当にこの手順で解けることを確かめる（手順の情報もここで作る）
+  const cache = new Map(), path = [];
+  let f = best.f;
+  const want = best.path.concat(end.path);
+  for (let i = 0; i < want.length; i++) {
+    // 途中でラインを消すと、あとの手の行の番号は開始盤面より少ない段数で数えてある。下にそろえて直す
+    const key = cells => cells.map(q => q.join()).sort().join(' '), up = f.length - want[i].h;
+    const k2 = key(want[i].cells.map(q => [q[0] + up, q[1]]));
+    const pl = pcPlacements(f, want[i].type, cache).find(x => key(x.cells) === k2);
+    if (!pl || (want[i].type === 'T' && (pl.tspin !== 'full' || pl.clears < 2))) return null;
+    path.push({ type: want[i].type, cells: pl.cells, clears: pl.clears, soft: pl.soft, vertI: pl.vertI, tspin: pl.tspin });
+    f = pl.g;
+  }
+  let top = PC_PAD;
+  while (top < best.f.length && !best.f[top]) top++;
+  const rows = best.f.length - top, cut = top - PC_PAD;
+  donatePlan = null;
+  return {
+    rows: rows, hold: null, give: types.concat(new Array(ts).fill('T')),
+    grid: best.f.slice(top).map(m => Array.from({ length: COLS }, (_, c) => m & (1 << c) ? GARBAGE_COLOR : null)),
+    donate: { level: lv.id, noclear: !!lv.noclear, ts: ts, name: tp ? tp.name : null, x: null,
+              path: path.map(m => ({ ...m, cells: m.cells.map(([r, c]) => [r - cut, c]) })) },
+  };
+}
+
+// 問題を1つ作る。budget ミリ秒かけて作れなければ null。
+// 1つの地形に使う探索時間は、準備のミノが多いほど長く取る（40ms × 個数）
+function donateMake(lv, budget) {
+  const t0 = performance.now(), limit = t0 + budget;
+  while (performance.now() < limit) {
+    if (lv.id === 'hard') {
+      const h = donateHardTry(lv);
+      if (!h) continue;
+      donateStat.made++; donateStat.ms += performance.now() - t0;
+      return Math.random() < 0.5 ? donateMirror(h) : h;
+    }
+    const tr = donateTerrain();
+    if (!tr) continue;
+    donateStat.tried++;
+    const f0 = donateBits(tr.grid, tr.rows);
+    const r = donateSearch(f0, lv.give, Math.min(limit, performance.now() + 40 * lv.give), !!lv.noclear);
+    if (!r) continue;
+    let p = { rows: tr.rows, grid: tr.grid, give: r.types.concat(['T']), hold: null,
+              donate: { level: lv.id, noclear: !!lv.noclear, path: r.path, x: r.x } };
+    if (Math.random() < 0.5) p = donateMirror(p);
+    donateStat.made++; donateStat.ms += performance.now() - t0;
+    return p;
+  }
+  return null;
+}
+
+// ----- 裏で問題を作っておく（Worker）-----
+// 探索は重いので、遊んでいる間に別スレッドで次の問題を作り、できたら控えに積む。
+// 「次の問題」を押したとき、控えがあればすぐ出せる。無ければその場で作る（上限1.5秒）
+const DONATE_QUEUE_MAX = 2;
+let donateWorker = null, donateSeq = 0, donateQueue = [];
+let donateWaiting = false;     // 問題ができあがるのを待っているところ（操作は止めてある）
+let donateWaitTimer = null;
+let donateBroken = false;      // Worker が使えない環境。その場で作る
+
+function donateWorkerMain() {
+  let job = null;
+  const step = () => {
+    const j = job; if (!j) return;
+    const p = donateMake({ id: j.level, give: j.give, noclear: j.noclear }, 400);
+    if (job !== j) return;
+    if (p) { postMessage({ seq: j.seq, level: j.level, p: p }); if (--j.want <= 0) { job = null; return; } }
+    setTimeout(step, 0);
+  };
+  onmessage = e => { job = e.data; step(); };
+}
+function donateSrc() {
+  return [
+    'const COLS=' + COLS + ',PC_FULL_ROW=' + PC_FULL_ROW + ',PC_PAD=' + PC_PAD + ';',
+    'const GARBAGE_COLOR=' + JSON.stringify(GARBAGE_COLOR) + ';',
+    'const STATE_NAMES=' + JSON.stringify(STATE_NAMES) + ';',
+    'const PIECE_DEF=' + JSON.stringify(PIECE_DEF) + ';',
+    'const KICKS=' + JSON.stringify(KICKS) + ';',
+    'const DONATE_SWAP=' + JSON.stringify(DONATE_SWAP) + ';',
+    'const donateStat={made:0,tried:0,ms:0};',
+    pcPopcount.toString(), pcKey.toString(), pcHoles.toString(), pcFits.toString(),
+    pcTSpin.toString(), pcPlacements.toString(),
+    donateTerrain.toString(), donateBits.toString(), donateSearch.toString(),
+    donateMirror.toString(), donateMake.toString(),
+    'const DONATE_TPLS=' + JSON.stringify(DONATE_TPLS) + ',DONATE_TPL_RATE=' + DONATE_TPL_RATE + ';let donatePlan=null;',
+    'const DONATE_MISS=Uint8Array.from({length:PC_FULL_ROW+1},(_,m)=>COLS-pcPopcount(m));',
+    donateShape.toString(), donateChain.toString(), donateSky.toString(), donateTCan.toString(), donateTGood.toString(),
+    donateCarve.toString(), donateLastCan.toString(), donateTooEasy.toString(), donateHardTry.toString(),
+    '(' + donateWorkerMain.toString() + ')();',
+  ].join('\n');
+}
+function donateLevel() { return { ...(DONATE_LEVELS.find(x => x.id === donateId) || DONATE_LEVELS[1]), noclear: donateNoclear }; }
+// 控えが足りなければ、Worker に作ってもらう
+function donatePrefetch() {
+  if (puzzleKind !== 'donate') return;
+  const want = DONATE_QUEUE_MAX - donateQueue.length;
+  if (want <= 0) return;
+  if (!donateWorker) {
+    try {
+      const url = URL.createObjectURL(new Blob([donateSrc()], { type:'text/javascript' }));
+      donateWorker = new Worker(url);
+      URL.revokeObjectURL(url);
+      donateWorker.onmessage = e => {
+        const d = e.data;
+        if (d.seq !== donateSeq || puzzleKind !== 'donate') return;
+        if (donateQueue.length < DONATE_QUEUE_MAX) donateQueue.push(d.p);
+        if (donateWaiting) { donateWaiting = false; clearTimeout(donateWaitTimer); donateNext(); }   // 待っていたぶんを出す
+      };
+      donateWorker.onerror = () => { donateBroken = true; donateStopWorker(); if (donateWaiting) { donateWaiting = false; clearTimeout(donateWaitTimer); donateNext(); } };
+    } catch (e) { donateWorker = null; donateBroken = true; return; }
+  }
+  const lv = donateLevel();
+  donateWorker.postMessage({ seq: donateSeq, level: lv.id, give: lv.give, noclear: donateNoclear, want: want });
+}
+// 問題ができるまで待つ。そのあいだ盤面は止めておき、長くかかったら「作れませんでした」を出す
+function donateWait() {
+  donateWaiting = true;
+  gameOver = true;
+  resetLock();
+  clearTimeout(donateWaitTimer);
+  donateWaitTimer = setTimeout(() => {
+    if (!donateWaiting) return;
+    donateWaiting = false;
+    donateHud('none');
+  }, 20000);
+  donateHud('wait');
+  donatePrefetch();
+}
+function donateStopWorker() {
+  if (donateWorker) { donateWorker.terminate(); donateWorker = null; }
+}
+// 難しさを変えたとき・やめたときは、控えと作業を捨てる
+function donateReset() {
+  donateSeq++; donateQueue = [];
+  donateWaiting = false; clearTimeout(donateWaitTimer);
+  donateStopWorker();
+}
+
+// ----- 出題・判定・表示 -----
+// 新しい問題を出す。控えに次の問題が残っていれば、それを出す
+function donateNext() {
+  if (puzzleAt >= 0 && puzzleAt < puzzleLog.length - 1) {
+    puzzleAt++; puzzleApply(puzzleLog[puzzleAt]); donatePrefetch(); return true;
+  }
+  const lv = donateLevel();
+  let p = donateQueue.length ? donateQueue.shift() : null;
+  if (!p) {
+    // 裏で作ってもらう（画面は固まらない）。Worker が使えないときだけ、その場で作る
+    if (!donateBroken) { donateWait(); return true; }
+    p = donateMake(lv, 1500);
+  }
+  donatePrefetch();
+  if (!p) { donateHud('none'); return false; }
+  puzzleLog.push(p);
+  if (puzzleLog.length > PUZZLE_LOG_MAX) puzzleLog.shift();
+  puzzleAt = puzzleLog.length - 1;
+  puzzleApply(p);
+  return true;
+}
+function setDonateLevel(id) {
+  donateId = id;
+  try { localStorage.setItem(DONATE_KEY, id); } catch (e) {}
+  donateRestart();
+}
+// 「ライン消去なし」の切り替え
+function setDonateNoclear(on) {
+  donateNoclear = !!on;
+  try { localStorage.setItem(DONATE_NOCLEAR_KEY, donateNoclear ? '1' : '0'); } catch (e) {}
+  donateRestart();
+}
+// 設定が変わったとき: 先に作ってあった問題は捨てて、新しい設定で作り直す
+function donateRestart() {
+  donateReset();
+  puzzleLog = []; puzzleAt = -1;      // 別の難しさの問題が混ざらないように控えを捨てる
+  if (puzzleMode && puzzleKind === 'donate') { donateNext(); } else renderDonateLevels();
+}
+
+// 直前に置いたミノ。設置のたびに lock() が書き込む
+let donateLast = null;
+// 設置のたびに呼ばれる。決着が付いたら true。
+// Tを置いたとき、フルのTスピンで2行以上消せていればクリア（中盤テンプレの問題は、Tが残っていれば続ける）。
+// そうでなければ失敗。
+// T以外を置いたときは、打つミノがもう無くなっていれば失敗
+function donateJudge() {
+  const last = donateLast; donateLast = null;
+  if (!last) return false;
+  let result = null;
+  if (last.type === 'T') {
+    result = (last.tSpin === 'full' && last.cleared >= 2) ? 'clear' : 'fail';
+    // 残りのTの数。1手戻しても合うように、決めた回数ではなく残りを数える
+    const rest = nextQ.filter(q => q.type === 'T').length + (holdType === 'T' ? 1 : 0);
+    if (result === 'clear' && rest) { puzzleFieldMsg(TF('あと{0}回！', rest), '#facc15'); return false; }
+  }
+  else if (!nextQ.length && holdType === null) result = 'fail';
+  if (!result) return false;
+  puzzleOver = true;
+  gameOver = true;     // 次のミノは出さず、操作も止める
+  resetLock();
+  if (typeof clearAre === 'function') clearAre();
+  puzzleHud(result);
+  if (result === 'clear') {
+    const name = donateInfo().name;      // 中盤テンプレの形だったら、名前も見せる
+    puzzleFieldMsg(name ? T('クリア！') + '\n' + T(name) : 'クリア！', '#4ade80', !!name, name ? 1800 : 1200);
+    clearTimeout(puzzleNextTimer);
+    puzzleNextTimer = setTimeout(() => { if (puzzleMode) nextPuzzle(); }, name ? 1800 : 800);
+  }
+  return true;
+}
+// いま出ている問題の情報（ts=打つTの数 / name=中盤テンプレの名前）
+function donateInfo() {
+  const p = puzzleLog[puzzleAt];
+  return { ts: (p && p.donate && p.donate.ts) || 1, name: (p && p.donate && p.donate.name) || null };
+}
+
+// 答えを見る: 最初の状態に戻してから、見つけてある手順をパフェ探索の手順窓と同じ見せ方で出す
+function donateAnswer() {
+  const p = puzzleLog[puzzleAt];
+  if (!puzzleStart || !p || !p.donate) return;
+  puzzleRestore();
+  pcBase = [];
+  for (let r = 0; r < PC_PAD; r++) pcBase.push(new Array(COLS).fill(null));
+  for (let r = 0; r < p.rows; r++) pcBase.push(p.grid[r].slice());
+  pcAll = null; pcQuadOnly = false; pcRankOn = false; pcWant = 1;
+  const path = p.donate.path;
+  pcSolutions = [{ path: path, steps: pcBuildSteps(path), ev: 0, soft: 0, atk: 0, quad: false }];
+  pcPick = 0;
+  pcSteps = pcSolutions[0].steps;
+  openPcSteps();
+  const t = document.querySelector('#pcWin .sw-title');
+  if (t) t.textContent = p.donate.name ? TF('{0}の手順', T(p.donate.name)) : T('ドネイトの手順');
+}
+
+// 画面の表示を、いまの状態に合わせる（puzzleHud から呼ばれる）
+function donateHud(kind) {
+  const on = puzzleMode && puzzleKind === 'donate';
+  donateBtnStyle(on);
+  const panel = document.getElementById('donatePanel');
+  if (panel) panel.style.display = on ? '' : 'none';
+  const ts = donateInfo().ts, ready = on && puzzleAt >= 0 && !donateWaiting;
+  puzzleNotice(kind, ts > 1 ? TF('Tスピンを{0}回\n決められませんでした', ts) : 'Tスピンダブルを\n決められませんでした');
+  const goal = document.getElementById('donateGoal');
+  if (goal) {
+    goal.style.display = ready ? '' : 'none';
+    goal.textContent = ts > 1 ? TF('目標：\nTスピン{0}回', ts) : T('目標：\nTスピンダブル');
+    goal.style.color = ts > 1 ? '#facc15' : '#9ca3af';
+  }
+  // Tスピンを2回以上決める問題は、最初の1手を置くまで目標を盤面の上にも出す
+  if (ready && !kind && ts > 1 && puzzleStart && nextQ.length === puzzleStart.queue.length)
+    puzzleFieldMsg(TF('Tスピンを{0}回\n決めよう', ts), '#facc15', true, 2500);
+  const prev = document.getElementById('donatePrevBtn');
+  if (prev) { const ok = puzzleAt > 0; prev.style.opacity = ok ? '' : '0.45'; prev.disabled = !ok; }
+  renderDonateLevels();
+}
+function renderDonateLevels() {
+  const box = document.getElementById('donateLevelRow');
+  if (!box) return;
+  box.innerHTML = '';
+  for (const lv of DONATE_LEVELS) {
+    const b = document.createElement('button');
+    b.className = 'rand-num' + (lv.id === donateId ? ' sel' : '');
+    b.textContent = T(lv.name);
+    b.title = lv.id === 'hard' ? T('渡されたミノを全部使わないと解けない問題を出します。たまに中盤テンプレの形も出ます')
+                               : TF('準備のミノ{0}個のあと、Tスピンダブルを打つ問題を出します', lv.give);
+    b.addEventListener('click', () => setDonateLevel(lv.id));
+    box.appendChild(b);
+  }
+  const nb = document.createElement('button');
+  nb.className = 'rand-num donate-opt' + (donateNoclear ? ' sel' : '');
+  nb.style.marginTop = '2px';
+  nb.textContent = T('ライン消去なし');
+  nb.title = T('ONにすると、準備のミノでラインを消さない問題だけを出します');
+  nb.addEventListener('click', () => setDonateNoclear(!donateNoclear));
+  box.appendChild(nb);
+}
+function stopDonate() { donateReset(); donateLast = null; }
+// ===== /ドネイトパズル（生成） =====
 
 // ===== 開幕テンプレート =====
 // 1巡目の置き方を、盤面と同じ絵で見られるようにする。
@@ -5344,15 +6317,6 @@ const TEMPLATES = [
       'IIII.ZZTOO',
       'LLL.ZZTTOO',
       'SSL..ZZTJJ',
-      'ISS.ZZJOOJ',
-      'ISS...JOOJ',
-      'ILSS..JJ..',
-      'ILLL......',
-    ],
-    [
-      'IIII.ZZTOO',
-      'LLL.ZZTTOO',
-      'SSL..ZZTJJ',
       'ISS.ZZLLSJ',
       'IOO...LSSJ',
       'IOOJ..LS..',
@@ -5366,6 +6330,25 @@ const TEMPLATES = [
       'JSS...OOLJ',
       'JJSS..OO..',
       'IIII......',
+    ],
+    [
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZJOOJ',
+      'ISS...JOOJ',
+      'ILSS..JJ..',
+      'ILLL......',
+    ],
+    [
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZLLJJ',
+      'ISS...L.JJ',
+      'I.SS..L.JJ',
+      'I.......OO',
+      '........OO',
     ],
   ] },
   { id:'honey2b', name:'はちみつ砲 2巡目', auto:true, pats: [
@@ -5385,6 +6368,42 @@ const TEMPLATES = [
       'JSS.ZZLLOO',
       'JSS...LJJJ',
       'JJSS..LJ..',
+      'IIII......',
+    ],
+    [   // Jが左右に1つずつ
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'JSS.ZZLLLJ',
+      'JSS...OOLJ',
+      'JJSS..OO..',
+      'IIII......',
+    ],
+    [   // 1巡目のJを右に置いたとき
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZJOOJ',
+      'ISS...JOOJ',
+      'ILSS..JJ..',
+      'ILLL......',
+    ],
+    [   // 1巡目のJを右に置いたとき
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZLLSJ',
+      'IOO...LSSJ',
+      'IOOJ..LS..',
+      'IJJJ......',
+    ],
+    [   // 右をJ・L・Oで埋める
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJL',
+      'JSS.ZZJJJL',
+      'JSS...OOLL',
+      'JJSS..OO..',
       'IIII......',
     ],
   ] },
@@ -5491,8 +6510,17 @@ const TPL_CELL = 24;    // 既定のマスの大きさ（あとで窓ごと広�
 const TPL_PROB_H = 34;  // 絵の下に出す「組める確率」の行の高さ（見出し＋数字で28＋すき間）
 const TPL_MIN_W = 330;  // 下のボタンが収まる最小の幅
 let tplCur = null, tplCell = TPL_CELL, tplCell2 = TPL_CELL;
-// 複数パターンの並べ方（縦に積むか）。窓ごとに、絵が大きくなるほうを自動で選ぶ
-let tplVert1 = false, tplVert2 = false;
+// 複数パターンを何列で並べるか。窓ごとに、絵がいちばん大きくなる列数を自動で選ぶ
+let tplCols1 = 1, tplCols2 = 1;
+const TPL_MANY = 4;        // これ以上のパターン数は、2列・3列の折り返しも試す
+const TPL_MANY_CELL = 18;  // そのときのマスの大きさの上限（窓が大きくなりすぎないように）
+// 試す列数。3パターンまでは横一列か縦一列だけ
+function tplColsTry(n) {
+  if (n < TPL_MANY) return n > 1 ? [n, 1] : [1];
+  return Array.from({ length: n }, (_, i) => n - i);
+}
+// 絵1枚の上下に付く文字のぶんの高さ。枚数が多いと絵が細く、確率が3行に折り返す
+function tplCapH(n) { return (n > 1 ? 16 : 0) + TPL_PROB_H + (n >= TPL_MANY ? 14 : 0); }
 let tplBase = null;   // 2巡目に進んだとき、1巡目で組んだ形（灰色で描く）
 let tplHist = [];     // 巡を行き来するための履歴 [{ t, base }]
 let tplFwdIdx = 0;    // 「次の巡」を押した回数（2巡目が複数あるとき順に見る）
@@ -5534,7 +6562,7 @@ function openTemplate(id) {
   tplHist = []; tplFwdIdx = 0; tplManual = false;
   const fit = tplFitCell(t);   // 画面からはみ出さない大きさ・並べ方で出す
   tplCell = tplCell2 = fit.cell;
-  tplVert1 = tplVert2 = fit.vert;
+  tplCols1 = tplCols2 = fit.cols;
   closeShot();
   closeTemplate();
   // 開幕から試せるよう、地形もミノ順もリセットしてから出す
@@ -5583,7 +6611,7 @@ function openTplMirrorWin() {
   if (!tplCur || !document.getElementById('tplWin')) return;
   if (document.getElementById('tplWin2')) return;
   const fit2 = tplFitCell(tplCur);
-  tplCell2 = fit2.cell; tplVert2 = fit2.vert;
+  tplCell2 = fit2.cell; tplCols2 = fit2.cols;
   const win = document.createElement('div');
   win.className = 'shot-win';
   win.id = 'tplWin2';
@@ -5645,18 +6673,19 @@ function toggleTplMirrorWin() { setTplMirrorWin(!opts.tplMirrorWin); }
 function tplFitCell(t) {
   const pats = t.pats ? t.pats : [t.rows];
   const rows = Math.max(...pats.map(x => x.length));
-  const n = pats.length, capH = (n > 1 ? 16 : 0) + TPL_PROB_H;
+  const n = pats.length, capH = tplCapH(n);
   const maxW = Math.min(window.innerWidth - 24, 820);
   const maxH = Math.min(window.innerHeight - 24, 680) - SHOT_BAR_H - PC_NAV_H;
-  const fit = (vert) => {
-    const needW = c => vert ? (COLS * c + 16) : (COLS * c * n + 12 * (n - 1) + 16);
-    const needH = c => vert ? ((rows * c + capH) * n + 12 * (n - 1)) : (rows * c + capH);
-    let cell = TPL_CELL;
+  let best = null;
+  for (const cols of tplColsTry(n)) {
+    const lines = Math.ceil(n / cols);
+    const needW = c => COLS * c * cols + 12 * (cols - 1) + 16;
+    const needH = c => (rows * c + capH) * lines + 12 * (lines - 1);
+    let cell = n >= TPL_MANY ? TPL_MANY_CELL : TPL_CELL;
     while (cell > 8 && (needW(cell) > maxW || needH(cell) > maxH)) cell--;
-    return cell;
-  };
-  const yoko = fit(false), tate = n > 1 ? fit(true) : 0;
-  return tate > yoko ? { cell: tate, vert: true } : { cell: yoko, vert: false };
+    if (!best || cell > best.cell) best = { cell, cols };
+  }
+  return best;
 }
 // 中身に合わせて窓の大きさを決める
 // バー・ボタン列・余白のぶんの高さ。実際に測って、絵がちょうど収まるようにする
@@ -5676,14 +6705,12 @@ function tplSizeWin(id, cell) {
   if (!win || !tplCur) return;
   const two = (id === 'tplWin2');
   cell = cell || (two ? tplCell2 : tplCell);
-  const vert = two ? tplVert2 : tplVert1;
+  const cols = two ? tplCols2 : tplCols1;
   const pats = tplPats();
   const rows = Math.max(...pats.map(x => x.length));
-  const n = pats.length, capH = (n > 1 ? 16 : 0) + TPL_PROB_H;
-  const w = vert ? Math.max(COLS * cell + 16, TPL_MIN_W)
-                 : Math.max(COLS * cell * n + 12 * (n - 1) + 16, TPL_MIN_W);
-  const h = (vert ? (rows * cell + capH) * n + 12 * (n - 1)
-                  : rows * cell + capH) + tplChromeH(win);
+  const n = pats.length, lines = Math.ceil(n / cols);
+  const w = Math.max(COLS * cell * cols + 12 * (cols - 1) + 16, TPL_MIN_W);
+  const h = (rows * cell + tplCapH(n)) * lines + 12 * (lines - 1) + tplChromeH(win);
   win.style.width  = w + 'px';
   win.style.height = h + 'px';
 }
@@ -6177,7 +7204,8 @@ function tplGoPrev() {
 }
 function tplAfterChange() {
   drawTemplate();   // 見出しも drawTemplate で付け直す（反転の印ごと）
-  fitTplCanvas();   // 窓の外枠はそのままで、中の絵だけ大きさを合わせる
+  tplGrowWin('tplWin'); tplGrowWin('tplWin2');   // パターンが多い巡だけ、窓を下に伸ばす
+  fitTplCanvas();   // それ以外は窓の外枠はそのままで、中の絵だけ大きさを合わせる
 }
 // 組み終わったパターンを探す。左右反転して組んだときも同じ続きへ進める
 // （mir はどちらで組んだか。反転なら、別画面を出していないと続きが見えない）
@@ -6203,11 +7231,33 @@ function tplWatch() {
   tplSig = s;
   tplRefresh();
 }
+let tplHadBlocks = false;   // 前に見たとき、盤面にブロックがあったか
+// 1巡目の表示に戻す。地形を消したときに呼ぶ
+function tplGoHome() {
+  if (!document.getElementById('tplWin') || !tplCur) return;
+  tplManual = false;
+  const was = tplCur;
+  if (tplHist.length) tplCur = tplHist[0].t;
+  for (let i = 0; i < 8; i++) {          // 履歴が無くても、親をたどって最初の巡まで戻る
+    const up = tplAll().find(t => t.id === tplParentId());
+    if (!up) break;
+    tplCur = up;
+  }
+  tplHist = []; tplFwdIdx = 0;
+  if (tplCur === was) return;            // もともと1巡目
+  tplBase = null;
+  tplAfterChange();
+}
 function tplRefresh() {
   if (!document.getElementById('tplWin') || !tplCur) return;
   // 1巡目を置き終えたら、自動で2巡目に進む
-  // 地形が空になったら「自分で動かした」状態は解除して、また自動で進むようにする
-  if (board.every(row => row.every(col => !col))) tplManual = false;
+  // 地形が空になったら「自分で動かした」状態は解除して、また自動で進むようにする。
+  // ブロックがある状態から空になったときは、1巡目に戻す
+  // （空の盤面で「次の巡」を押して眺めているだけのときは戻さない）
+  const empty = board.every(row => row.every(col => !col));
+  if (empty) tplManual = false;
+  if (empty && tplHadBlocks) tplGoHome();
+  tplHadBlocks = !empty;
   const hit = tplManual ? null : tplNextHit();
   if (hit) {
     // 反転のほうを組んだのなら、続きも反転で見たいはずなので別画面を出す
@@ -6223,45 +7273,81 @@ function tplPats() {
   return tplRawPats(tplCur);
 }
 function tplRows() { return tplPats()[0]; }   // 1枚目（判定や確認に使う）
-// そのすき間に入るマスの大きさ（並べ方ごと）
-function tplCellIn(w, h, n, rows, vert) {
-  const capH = (n > 1 ? 16 : 0) + TPL_PROB_H;
+// そのすき間に入るマスの大きさ（列数ごと）
+function tplCellIn(w, h, n, rows, cols) {
+  const lines = Math.ceil(n / cols);
   // 絵には枠線が1pxずつ付くので、その2pxを絵の数だけ引いておく
-  return Math.floor(vert
-    ? Math.min((w - 2) / COLS, (h - capH * n - 12 * (n - 1)) / (rows * n))
-    : Math.min((w - 12 * (n - 1) - 2 * n) / (COLS * n), (h - capH) / rows));
+  return Math.floor(Math.min((w - 12 * (cols - 1) - 2 * cols) / (COLS * cols),
+                             (h - tplCapH(n) * lines - 12 * (lines - 1)) / (rows * lines)));
 }
-// その窓に合う「並べ方とマスの大きさ」。絵が大きくなるほうを自動で選ぶ。窓が無ければ null
+// その窓に合う「列数とマスの大きさ」。絵が大きくなるほうを自動で選ぶ。窓が無ければ null
 function tplFitToWrap(id) {
   const wrap = document.querySelector('#' + id + ' .pc-cv-wrap');
   if (!wrap || !tplCur) return null;
   const pats = tplPats();
   const rows = Math.max(...pats.map(p => p.length));
   const n = pats.length, w = wrap.clientWidth, h = wrap.clientHeight;
-  const yoko = tplCellIn(w, h, n, rows, false), tate = tplCellIn(w, h, n, rows, true);
-  return { cell: Math.max(5, yoko, tate), vert: n > 1 && tate > yoko };
+  let best = null;
+  for (const cols of tplColsTry(n)) {
+    const cell = tplCellIn(w, h, n, rows, cols);
+    if (!best || cell > best.cell) best = { cell, cols };
+  }
+  best.cell = Math.max(5, best.cell);
+  return best;
+}
+// 巡を切り替えてパターンが増えたとき、絵が小さくなりすぎないよう窓を下に伸ばす。
+// 横幅と位置は変えない。パターンが少ない巡に戻ったら、伸ばす前の高さに戻す
+// （伸ばしたあとに自分で大きさを変えていたら、そのままにする）
+function tplGrowWin(id) {
+  const win = document.getElementById(id);
+  if (!win || !tplCur) return;
+  if (win.dataset.grown) {
+    if (win.style.height === win.dataset.grown) win.style.height = win.dataset.keep;
+    delete win.dataset.grown; delete win.dataset.keep;
+  }
+  const pats = tplPats(), n = pats.length;
+  if (n < TPL_MANY) return;
+  const now = tplFitToWrap(id);
+  const wrap = win.querySelector('.pc-cv-wrap');
+  const rows = Math.max(...pats.map(p => p.length));
+  const r = win.getBoundingClientRect(), chrome = tplChromeH(win);
+  const room = window.innerHeight - 8 - r.top - chrome;
+  for (let cell = TPL_MANY_CELL; cell > now.cell; cell--) {
+    for (const cols of tplColsTry(n)) {
+      const lines = Math.ceil(n / cols);
+      const h = (rows * cell + 2 + tplCapH(n)) * lines + 12 * (lines - 1);
+      if (COLS * cell * cols + 12 * (cols - 1) + 2 * cols > wrap.clientWidth || h > room) continue;
+      win.dataset.keep = win.style.height;
+      win.style.height = Math.ceil(h + chrome) + 'px';
+      win.dataset.grown = win.style.height;
+      return;
+    }
+  }
 }
 function fitTplCanvas() {
   const a = tplFitToWrap('tplWin'), b = tplFitToWrap('tplWin2');
   let moved = false;
   if (a) {
     if (a.cell !== tplCell)  { tplCell  = a.cell; moved = true; }
-    if (a.vert !== tplVert1) { tplVert1 = a.vert; moved = true; }
+    if (a.cols !== tplCols1) { tplCols1 = a.cols; moved = true; }
   }
   if (b) {
     if (b.cell !== tplCell2) { tplCell2 = b.cell; moved = true; }
-    if (b.vert !== tplVert2) { tplVert2 = b.vert; moved = true; }
+    if (b.cols !== tplCols2) { tplCols2 = b.cols; moved = true; }
   }
   if (moved) drawTemplate();
 }
-// 窓1枚に絵を描く。flip はその窓が反転側かどうか、cell はマスの大きさ、vert は縦並びか
-function tplPaintWin(id, flip, cell, vert) {
+// 窓1枚に絵を描く。flip はその窓が反転側かどうか、cell はマスの大きさ、cols は列数
+function tplPaintWin(id, flip, cell, cols) {
   const wrap = document.querySelector('#' + id + ' .pc-cv-wrap');
   if (!wrap || !tplCur) return null;
   const list = tplRawPats(tplCur);
   const pats = flip ? list.map(tplMirror) : list;
   const base = tplBase ? (flip ? tplMirror(tplBase) : tplBase) : null;
-  wrap.classList.toggle('vert', !!vert && pats.length > 1);
+  wrap.classList.toggle('vert', cols === 1 && pats.length > 1);
+  const grid = cols > 1 && cols < pats.length;
+  wrap.classList.toggle('grid', grid);
+  wrap.style.gridTemplateColumns = grid ? 'repeat(' + cols + ', ' + (COLS * cell + 2) + 'px)' : '';
   wrap.innerHTML = '';
   pats.forEach((rows, i) => {
     const box = document.createElement('div');
@@ -6287,7 +7373,7 @@ function tplPaintWin(id, flip, cell, vert) {
       for (let c = 0; c < COLS; c++) {
         const ch = line[c];
         if (!ch || ch === '.') continue;
-        const old = bline && bline[c] && bline[c] !== '.';   // 1巡目で置いたマス
+        const old = bline && bline[c] === ch;   // 1巡目で置いたマス（同じミノのときだけ）
         const col = (ch === 'X' || old) ? GARBAGE_COLOR : pieceColor(ch);
         withSkin(visibleSkinId(), () => drawSkinCell(g, c * cell, r * cell, cell, col, ok ? 1 : 0.25));
       }
@@ -6322,11 +7408,11 @@ function tplSetTitle(id, flipped) {
 }
 function drawTemplate() {
   if (!tplCur) return;
-  const pats = tplPaintWin('tplWin', false, tplCell, tplVert1);
+  const pats = tplPaintWin('tplWin', false, tplCell, tplCols1);
   if (!pats) return;
   tplSetTitle('tplTitle', false);
   // 別画面は向きだけ逆。確率は左右反転しても同じ数字なので、鍵をまとめて二度計算しない
-  if (tplPaintWin('tplWin2', true, tplCell2, tplVert2)) tplSetTitle('tplTitle2', true);
+  if (tplPaintWin('tplWin2', true, tplCell2, tplCols2)) tplSetTitle('tplTitle2', true);
   tplProbWant(pats);
   const fb = document.getElementById('tplFlipBtn');   // 別画面が出ていれば押す意味が無い
   if (fb) fb.style.display = opts.tplMirrorWin ? 'none' : '';
@@ -6547,7 +7633,7 @@ function digPanelOpen(){
   const box=document.getElementById('digPanel');
   return !!box && box.style.display === 'block';
 }
-function toggleDigPanel(){ setDigPanelOpen(!digPanelOpen()); }
+function toggleDigPanel() { if (!digPanelOpen()) { quitPuzzle(); closePuzzleMenu(); } setDigPanelOpen(!digPanelOpen()); }
 
 // ===== ライン設定（複数段せりあがり） =====
 // 1回のせりあがりで何段上げるかを、段数ごとの割合（合計100％）で決める。
@@ -6962,6 +8048,7 @@ function resetTerrainOnly(){
   ren=0;
   resetLock();
   draw();
+  tplGoHome();  // 2巡目を出していたら、1巡目に戻す
   tplWatch();   // 地形が変わったので、テンプレートの判定をやり直す
 }
 // ミノの順番とHOLDだけ引き直す。盤面・スコアはそのまま
@@ -7137,6 +8224,7 @@ function lock(){
     }
   }
   const cleared=clearLines();
+  donateLast={type:pcPlacedType,tSpin:tSpin,cleared:cleared};   // ドネイトパズルの判定用
   if(renMode) restoreRenWalls();
   const isPerfect=cleared>0&&board.every(row=>row.every(v=>!v));
   if(cleared>0){ren++;}else{ren=0;}
@@ -7284,7 +8372,7 @@ function restoreRenWalls(){
   for(let r=REN_WALL_TOP;r<TROW;r++) for(const c of REN_WALL_COLS) board[r][c]=GARBAGE_COLOR;
 }
 function toggleDekaMode(){
-  closeDigPanel();
+  closeDigPanel(); closePuzzleMenu();
   if(puzzleMode) stopPuzzle();   // パフェパズルとは同時に使えない
   dekaMode=!dekaMode;
   const btn=document.getElementById('dekaModeBtn');
@@ -7304,7 +8392,7 @@ function toggleDekaMode(){
   spawn(); draw();
 }
 function toggleRenMode(){
-  closeDigPanel();
+  closeDigPanel(); closePuzzleMenu();
   if(puzzleMode) stopPuzzle();   // パフェパズルとは同時に使えない
   renMode=!renMode;
   const btn=document.getElementById('renModeBtn');
@@ -7478,6 +8566,7 @@ const DPC_ROWS = [['I','T','O'], ['J','L','S','Z']];
 let lastDpcType = null;   // ↻ボタン用：直前に選んだミノ
 
 function openDpc(){
+  quitPuzzle();
   closeDigPanel();
   document.getElementById('dpcOverlay').classList.add('open');
   renderDpcGrid();
@@ -7637,6 +8726,7 @@ function setDpcHold(type){
 }
 // 前回選んだミノでもう一度同じセットをやり直す
 function repeatDpc(){
+  quitPuzzle();
   if(!lastDpcType){ openDpc(); return; }
   setDpcHold(lastDpcType);
 }
@@ -7655,6 +8745,7 @@ let lastMiss=null;                              // {multi:false,type} か {multi
 const missPick={ multi:true, sel:new Set() };  // 選択画面の状態
 
 function openMiss(){
+  quitPuzzle();
   closeDigPanel();
   const ks = document.getElementById('missKeepSw'); if(ks) ks.checked = !!opts.missKeep;
   missPick.sel.clear();
@@ -7876,6 +8967,7 @@ function startMissMulti(){
   applyMissMulti([...missPick.sel]);
 }
 function repeatMiss(){
+  quitPuzzle();
   if(!lastMiss){ openMiss(); return; }
   // ランダムで始めたときは、押すたびに引き直す（地形は覚えたものを使い回す）
   if(lastMiss.random) startMissRandom(lastMiss.n, false);
@@ -7989,7 +9081,7 @@ function renderPuzzleOptRows(){
     PUZZLE_LEVELS.map(lv=>[lv.id, lv.name, lv.opener
       ? (lv.tipCfg || '1巡目を積み終えた形から始めます')
       : TF('{0}段・{1}手の問題を出します',puzzleRowsLabel(lv),lv.give)]),
-    ()=>{ puzzleId=opts.puzzleLevel; if(puzzleMode) nextPuzzle(); else renderPuzzleLevels(); });
+    ()=>{ puzzleId=opts.puzzleLevel; if(puzzleMode&&puzzleKind==='pc') nextPuzzle(); else renderPuzzleLevels(); });
   renderPuzzleOptRow('optPuzzleMirrorRow','puzzleMirror',
     [['off','しない','いつも同じ向きで出します'],
      ['on','する','いつも左右を入れ替えた形で出します'],
@@ -8401,6 +9493,7 @@ function startGame(){
   const cm=document.getElementById('clearMsg'); if(cm) cm.style.opacity='0';
   if(renMode) setupRenTerrain();
   updUI(); fillQ(); spawn(); draw();
+  tplGoHome();  // 2巡目を出していたら、1巡目に戻す
   tplWatch();   // 地形もツモも変わったので、テンプレートの判定をやり直す
   rafId=requestAnimationFrame(loop);
 }
@@ -9340,7 +10433,7 @@ const UI_ITEMS = [
   { id:'dpc',         label:'DPCセット' },
   { id:'miss',        label:'ミノ欠け' },
   { id:'pcSearch',    label:'パフェ探索' },
-  { id:'puzzle',      label:'パフェパズル' },
+  { id:'puzzle',      label:'パズル（パフェ・ドネイト）' },
   { id:'deka',        label:'デカミノ' },
   { id:'ren',         label:'REN' },
   { id:'dig',         label:'せりあがり' },
@@ -9442,7 +10535,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '2.25.1';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;
