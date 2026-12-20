@@ -494,7 +494,7 @@
  "1つ前に出した問題に戻ります": "Go back to the previous problem.",
  "ドネイトを練習したい": "I want to practice donations",
  "「パズル」のドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます": "Puzzles → Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double. If you get stuck, Show the answer lays out the solution.",
- "くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさ（準備のミノの数）を選べ、「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます": "A problem where you cover a pit with a piece to make a roof, then score a T-spin double. After the clear, the pit you covered opens up again — that is the donation. Pick a difficulty (the number of setup pieces) and move on with Previous, Next problem and Show the answer. Turn on “No line clears” to get only problems where the setup pieces clear no lines.",
+ "くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさを選べ、「むずかしい」は渡されたミノを全部使わないと解けず、たまにSTSDなど中盤テンプレの形（Tスピンを2〜3回）も出ます。「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます": "A problem where you cover a pit with a piece to make a roof, then score a T-spin double. After the clear, the pit you covered opens up again — that is the donation. Pick a difficulty (the number of setup pieces) and move on with Previous, Next problem and Show the answer. Turn on “No line clears” to get only problems where the setup pieces clear no lines. Hard needs every piece you are given, and sometimes deals midgame setups such as STSD (two or three T-spins).",
  "ライン消去なし": "No line clears",
  "ONにすると、準備のミノでラインを消さない問題だけを出します": "When on, only problems where the setup pieces clear no lines are given."
 }

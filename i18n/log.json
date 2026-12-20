@@ -1,4 +1,6 @@
 {
+ "ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした": "Rebuilt the Hard level of the Donation puzzle. Problems you could solve by adding one roof piece and dumping the rest are gone: every problem now needs all the pieces you are given.",
+ "「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る": "Hard now sometimes deals midgame setups (STSD, Chidorigoshi, DT Cannon, TD Attack, King Crimson, TST Tower, Double Dagger). Land two or three T-spins in a row to clear it; the name of the setup appears when you clear it or press Show answer.",
  "テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした": "When a template is showing its second bag, clearing the board (Reset, Board only and so on) now returns it to the first bag.",
  "「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）": "Combined the PC puzzle and Donation puzzle buttons into one Puzzles button. Press it to open and choose which one to play (Puzzles is also green while you play).",
  "パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした": "Puzzle messages such as “The T-spin double was not made”, “The board did not come out empty” and “Building a problem…” now appear over the board, like “Clear!”, slightly smaller.",

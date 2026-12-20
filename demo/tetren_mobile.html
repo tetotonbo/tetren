@@ -872,6 +872,7 @@ const I18N_EN = {
 "SD＝ずらし入れや回し入れが要る置き方の数": "SD = the number of placements needing a slide or spin",
 "Sミノを最初からHOLDに入れる": "Start with the S piece in Hold",
 "T キーでもう一度": "Press T to try again",
+"TDアタック": "TD Attack",
 "TD中空け対策": "TD defense",
 "TD中空け対策 をスマホ版にも追加（せりあがり▼の下の「TD対策」ボタン）": "Added TD defense to the mobile version as well (the TD defense button under Garbage).",
 "TD中空け対策で、ゲームオーバー画面に 何RENまで耐えたか を出すようにした（受けきったときは「◯REN 受けきりました！」）": "The TD defense game-over screen now shows how far into the REN you survived (or \"Survived ○ REN!\" if you took it all).",
@@ -890,6 +891,9 @@ const I18N_EN = {
 "TD対策：REN開始前にゲームオーバー": "TD defense: game over before REN started",
 "TD対策：{0}REN 受けきりました！": "TD defense: survived {0} REN!",
 "TD対策：{0}RENまで耐えました": "TD defense: held out to {0} REN",
+"TSTタワー": "TST Tower",
+"Tスピンを{0}回\n決めよう": "Land {0} T-spins",
+"Tスピンを{0}回\n決められませんでした": "You did not land\n{0} T-spins",
 "Tスピンダブルを\n決められませんでした": "The T-spin double\nwas not made",
 "Tスピンダブル想定": "For T-Spin Double",
 "Tスピントリプル → Tスピンダブル → REN という、いま一番強いとされる攻めを再現します。": "Reproduces T-Spin Triple → T-Spin Double → REN, currently considered the strongest attack.",
@@ -913,6 +917,7 @@ const I18N_EN = {
 "{0}できます（{1}）": "{0} possible ({1})",
 "{0}でせりあがり": "Rises in {0}",
 "{0}で競り上げ": "until it rises",
+"{0}の手順": "{0} solution",
 "{0}ライン": "{0} lines",
 "{0}件": "{0} solutions",
 "{0}個のまま、抜くミノを引き直します（前回は {1}）": "Keeps {0} pieces but draws new ones (last time: {1})",
@@ -959,6 +964,7 @@ const I18N_EN = {
 "「する」で左右を入れ替えた形にします。「ランダム」なら問題ごとに決めます": "On gives you the mirrored shape; Random decides for each problem.",
 "「せりあがり▼」も1行に収まるよう文字を少し詰めた": "Tightened Garbage ▼ slightly so it fits on one line.",
 "「せりあがり」ボタンの表記を 「せりあがり▼」 にした（開いている間は▲）": "The Garbage button now reads Garbage ▼, and ▲ while it is open.",
+"「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る": "Hard now sometimes deals midgame setups (STSD, Chidorigoshi, DT Cannon, TD Attack, King Crimson, TST Tower, Double Dagger). Land two or three T-spins in a row to clear it; the name of the setup appears when you clear it or press Show answer.",
 "「カンペ画像」を1行表示にした（2行で折り返していた）": "Reference image now fits on one line; it used to wrap onto two.",
 "「テトリス 練習サイト」ではAI概要にもWeb検索20位以内にも出ない": "For \"tetris practice site\" it appears neither in the AI overview nor in the top 20 web results.",
 "「テトリス 練習ツール」ではAIによる概要の1番目に出る（説明文がそのまま引用されている）": "For \"tetris practice tool\" it comes first in the AI overview, quoting the description as is.",
@@ -996,6 +1002,7 @@ const I18N_EN = {
 "」のコメントまでお寄せください。": "」 in the comments.",
 "あと": "Next",
 "あと1手": "1 piece left",
+"あと{0}回！": "{0} more!",
 "あり": "On",
 "あわせて高さの枝刈りも直した。「一番上のブロックから下端までの段数」で見ていたため、": "The height pruning was fixed too. It measured the rows from the highest block down to the bottom,",
 "いつも同じ向きで出します": "Always the same way round",
@@ -1010,7 +1017,7 @@ const I18N_EN = {
 "いまの落下設定だと毎秒": "At the current gravity, per second: ",
 "おじゃま": "Garbage",
 "おじゃまの明るさ条件を 120超 → 105超 に緩めた（グレーのおじゃまも拾える）": "Loosened the brightness test for garbage from above 120 to above 105, so grey garbage is picked up too.",
-"くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさ（準備のミノの数）を選べ、「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます": "A problem where you cover a pit with a piece to make a roof, then score a T-spin double. After the clear, the pit you covered opens up again — that is the donation. Pick a difficulty (the number of setup pieces) and move on with Previous, Next problem and Show the answer. Turn on “No line clears” to get only problems where the setup pieces clear no lines.",
+"くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさを選べ、「むずかしい」は渡されたミノを全部使わないと解けず、たまにSTSDなど中盤テンプレの形（Tスピンを2〜3回）も出ます。「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます": "A problem where you cover a pit with a piece to make a roof, then score a T-spin double. After the clear, the pit you covered opens up again — that is the donation. Pick a difficulty (the number of setup pieces) and move on with Previous, Next problem and Show the answer. Turn on “No line clears” to get only problems where the setup pieces clear no lines. Hard needs every piece you are given, and sometimes deals midgame setups such as STSD (two or three T-spins).",
 "くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。打ったあと、ふさいだ穴がまた開くのがドネイトです": "Builds a puzzle where you cover a pit with a piece to make a roof, then clear two lines with a T-spin. Afterwards the pit you covered opens up again — that is a donation.",
 "ここで決めたミノをそのまま入れます": "Uses the piece chosen here as it is",
 "ここに画像をドラッグ＆ドロップ": "Drag and drop an image here",
@@ -1116,6 +1123,7 @@ const I18N_EN = {
 "カンペ画像を何枚でも並べられるようにした。ウィンドウのバーに「追加」ボタン（「変更」の左）を新設し、押すともう1枚出せる。あわせて「画像を変更」を「変更」に短縮": "You can now have any number of reference images open. An Add button was put in the window bar, to the left of Change, and Change image was shortened to Change.",
 "カンペ画像を開く": "Open reference image",
 "キャンセル": "Cancel",
+"キングクリムゾン": "King Crimson",
 "キーの割り当ては ⚙ 設定 の「キーコンフィグ」で変えられます。コントローラも同じ画面から使えます。": "You can change the keys in ⚙ Settings → Key config. A controller is set up on the same screen.",
 "キーの割り当てを初期状態に戻す": "Reset the key assignments to default",
 "キーの割り当てを変更する": "Change the key assignments",
@@ -1201,6 +1209,7 @@ const I18N_EN = {
 "タブレット幅でレイアウトが広がるようにした（短辺600px以上を判定）": "The layout now widens on tablets (when the short side is 600px or more).",
 "ダブルクリックでそのミノを変更できます": "Double-click to change that piece",
 "ダブルクリックでミノを変更できます": "Double-click to change the piece",
+"ダブルダガー": "Double Dagger",
 "テト練": "Tetren",
 "テト練は、個人が趣味で作っている": "Tetren is a hobby project by an individual, an",
 "テト練は、好きな地形を自分で作って、同じ場面を何度でも練習できるテトリスの練習ツールです。まずは次の3つを押さえれば使えます。": "Tetren is a Tetris practice tool: build any board you like and replay the same situation as often as you want. These three things are all you need to get going.",
@@ -1224,6 +1233,7 @@ const I18N_EN = {
 "ドネイトを練習したい": "I want to practice donations",
 "ドネイトパズル": "Donation puzzle",
 "ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される": "Added “No line clears” to the Donation puzzle. When on, only problems whose answer has the setup pieces clear no lines are given (the T-spin still clears two or more lines, and the donation conditions are unchanged). Toggle it with the button under the difficulty buttons; the setting is saved.",
+"ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした": "Rebuilt the Hard level of the Donation puzzle. Problems you could solve by adding one roof piece and dumping the rest are gone: every problem now needs all the pieces you are given.",
 "ドラッグ＆ドロップ／貼り付けも可": "Drag and drop or paste works too",
 "ハードドロップ": "Hard drop",
 "ハードドロップなどで次のミノに切り替わった時点で左右が押されていれば、そのまま自動連打を引き継ぐようにした（spawn() で resumeDAS()）": "If left or right is already held when the next piece appears, auto-shift now carries straight on (resumeDAS() in spawn()).",
@@ -1473,6 +1483,7 @@ const I18N_EN = {
 "十字 下": "D-pad down",
 "十字 右": "D-pad right",
 "十字 左": "D-pad left",
+"千鳥格子": "Chidorigoshi",
 "参考画像を見ながら練習したい": "Practise while looking at a picture",
 "反時計回り回転": "Rotate counter-clockwise",
 "反転の下に 「記録」「復元」 を追加。同じ場面を何度も練習するための控え": "Added Save and Restore below Mirror, a backup for practising the same position again and again.",
@@ -1645,6 +1656,7 @@ const I18N_EN = {
 "段": " rows",
 "決まったミノから始めたい": "Start from a particular piece",
 "消したライン数": "Lines cleared",
+"渡されたミノを全部使わないと解けない問題を出します。たまに中盤テンプレの形も出ます": "Every problem needs all the pieces you are given. Midgame setups appear now and then.",
 "準備のミノ{0}個のあと、Tスピンダブルを打つ問題を出します": "Deals {0} setup pieces, then a T-spin double.",
 "準理想形": "Near-ideal",
 "溜まり": "Pending",
@@ -1699,6 +1711,8 @@ const I18N_EN = {
 "盤面サイズ・NEXT/HOLD・メニューの3つを 「配置編集」ONのときだけ表示するようにした": "Board size, NEXT/HOLD and menus are now shown only while Edit layout is on.",
 "盤面・ミノ順・B2Bなどをゲーム開始時と同じ状態にリセットする": "Reset the board, piece order, B2B and the rest to the state at the start of a game",
 "盤面下の予告に、せりあがりまでの残り秒数を「次」と「溜まり」の間に出すようにした（TD中空け対策・時間経過タイプの両方）": "The warning below the board now shows the seconds until the next rise, between Next and Pending (for both TD defense and the over-time type).",
+"目標：\nTスピン{0}回": "Goal:\n{0} T-spins",
+"目標：\nTスピンダブル": "Goal:\nT-spin double",
 "相手のTST→TSD→RENを再現して、受け方を練習します": "Reproduces an opponent's TST → TSD → REN so you can practise taking it",
 "相手の攻撃を受ける練習": "Practise taking attacks",
 "相殺": "Offset",
@@ -2246,6 +2260,7 @@ if (document.readyState === 'loading') {
         onclick="toggleDonate()">ドネイトパズル</button>
       <div id="donatePanel" style="display:none;">
         <div id="donateLevelRow"></div>
+        <div id="donateGoal" style="display:none;font-size:9px;letter-spacing:-0.5px;white-space:pre-line;line-height:1.3;margin-top:5px;text-align:center;"></div>
         <div class="dpc-side-row">
           <button class="side-btn" id="donatePrevBtn" style="flex:1;" title="1つ前に出した問題に戻ります"
             onclick="prevPuzzle()">前の問題</button>
@@ -2765,7 +2780,7 @@ if (document.readyState === 'loading') {
         <tr><th>パフェパズル</th>
             <td>パフェができる問題を自動で作ります。難しさを選べ、「前の問題」「次の問題」「答えを見る」で進めます</td></tr>
         <tr><th>ドネイトパズル</th>
-            <td>くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさ（準備のミノの数）を選べ、「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます</td></tr>
+            <td>くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさを選べ、「むずかしい」は渡されたミノを全部使わないと解けず、たまにSTSDなど中盤テンプレの形（Tスピンを2〜3回）も出ます。「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます</td></tr>
         <tr><th>パフェ探索</th>
             <td>いまの地形と、操作中・HOLD・NEXTのミノだけでパーフェクトクリアができるかを調べます</td></tr>
         <tr><th>手順を見る</th>
@@ -2861,6 +2876,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.0 / 2.24.0</span><span class="vl-date">2026-12-20</span></div><ul><li>ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした</li><li>「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.24.0 / 2.23.0</span><span class="vl-date">2026-12-20</span></div><ul><li>テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.23.0 / 2.22.0</span><span class="vl-date">2026-12-20</span></div><ul><li>「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）</li><li>パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.22.0 / 2.21.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした</li></ul></div>
@@ -5562,9 +5578,371 @@ function donateMirror(p) {
   return {
     rows: p.rows, grid: p.grid.map(flipRow), give: p.give.map(sw), hold: null,
     donate: {
-      level: p.donate.level, noclear: p.donate.noclear, x: [p.donate.x[0], COLS - 1 - p.donate.x[1]],
+      ...p.donate, x: p.donate.x && [p.donate.x[0], COLS - 1 - p.donate.x[1]],
       path: p.donate.path.map(m => ({ ...m, type: sw(m.type), cells: m.cells.map(([r, c]) => [r, COLS - 1 - c]) })),
     },
+  };
+}
+
+// ----- 「むずかしい」の作り方 -----
+// 地形をランダムに作って解を探すと、ミノが多いぶん「屋根を1個つけて、残りは適当に置く」で
+// 解ける問題が多かった（実測で67%）。そこで、完成形を先に決めて、そこからミノを1個ずつ逆に抜いて
+// 開始盤面にする。最後に「渡したミノが1個でも欠けたら解けない」ことを全部調べてから出す。
+// 中盤テンプレの完成形（上の段から）。w列ぶんだけ書き、左右の余りは埋める。
+//   '#'=埋まっている / '.'=空き / '?'=どちらでもよい / 'X'=下が空いたまま始まってよいブロック
+//   roof=上から何段が屋根の段か（その段の左右は凸凹に積む） / ts=打つTの数
+const DONATE_TPLS = [
+  { name:'STSD',             ts:2, roof:1, rows:['..#', '...', '##.', '#..', '#..'] },
+  { name:'千鳥格子',         ts:2, roof:1, rows:['?#..#', '##...', '#...#', '##.##', '###.#'] },
+  { name:'DT砲',             ts:2, roof:2, rows:['##..', '#...', '#.##', 'X..#', '...#', '#.##', '#.##'] },
+  { name:'TDアタック',       ts:2, roof:2, rows:['..#?', '..##', '...#', '##.#', '#..#', '#X.#', '#.##', '#.##'] },
+  { name:'キングクリムゾン', ts:3, roof:2, rows:['..##', '...#', '##.#', '#..#', '##.#', '##.#', '#..#', '#..#'] },
+  { name:'TSTタワー',        ts:2, roof:3, rows:['..#?', '..##', '...#', '##.#', '#..#', '##.#', '##.#', '#..#', '##.#'] },
+  { name:'ダブルダガー',     ts:2, roof:1, rows:['#..', '...', 'X.#', '...', '#.#'] },
+];
+const DONATE_TPL_RATE = 0.3;     // 中盤テンプレの形を出す割合
+let donatePlan = null;           // いま作ろうとしている形。問題ができるまで変えない（作りやすい形ばかりにしないため）
+
+// 完成形を1つ作る。tp が null なら、Tスピンダブルを1回打つドネイトの形
+function donateShape(tp) {
+  const rnd = n => Math.floor(Math.random() * n);
+  const make = fn => Array.from({ length: COLS }, (_, c) => fn(c));
+  let g, roof, hc = -1;
+  if (tp) {
+    const w = tp.rows[0].length, at = rnd(COLS - w + 1);
+    roof = tp.roof;
+    g = tp.rows.map((s, i) => make(c => c >= at && c < at + w ? s[c - at] : i < roof ? '?' : '#'));
+  } else {
+    // Tの2段の下に、別の列の穴 hc がある（＝ミノでふさいだ穴）
+    const c = 1 + rnd(COLS - 2), side = Math.random() < 0.5 ? -1 : 1;
+    hc = c + (Math.random() < 0.5 ? -1 : 1) * (1 + rnd(3));
+    if (hc < 0 || hc >= COLS || hc === c + side) return null;
+    roof = 2;
+    g = [ make(x => x === c || x === c - side || x === hc ? '.' : '?'),
+          make(x => x === c + side ? '#' : x === c || x === c - side || x === hc ? '.' : '?'),
+          make(x => Math.abs(x - c) <= 1 ? '.' : '#'),
+          make(x => x === c ? '.' : '#') ];
+    for (let n = 1 + rnd(3); n > 0; n--) g.push(make(x => x === hc ? '.' : '#'));
+  }
+  // 屋根の段の '?' を、下から積んだ凸凹で決める
+  for (let c = 0; c < COLS; c++) {
+    let up = true;
+    for (let i = roof - 1; i >= 0; i--) {
+      if (g[i][c] !== '?') { up = g[i][c] !== '.'; continue; }
+      const side = (c > 0 && g[i][c - 1] === '#') || (c < COLS - 1 && g[i][c + 1] === '#');
+      up = up && Math.random() < (side ? 0.75 : 0.45);
+      g[i][c] = up ? '#' : '.';
+    }
+  }
+  if (tp) {
+    // いちばん下に、穴の続きを0〜2段足す
+    const open = g[g.length - 1].map((ch, c) => ch === '.' ? c : -1).filter(c => c >= 0);
+    const h = open[rnd(open.length)];
+    for (let n = rnd(3); n > 0; n--) g.push(make(x => x === h ? '.' : '#'));
+  }
+  const bits = want => new Array(PC_PAD).fill(0).concat(g.map(row => row.reduce((m, ch, c) => want(ch) ? m | (1 << c) : m, 0)));
+  const f = bits(ch => ch !== '.');
+  return f.some(m => m === PC_FULL_ROW) ? null : { f: f, xm: bits(ch => ch === 'X'), hc: hc };
+}
+
+// f から、Tだけを ts 回続けて打って、全部フルのTスピン（2ライン以上）にできるか。できればその手順
+function donateChain(f, ts, cache) {
+  if (!ts) return { path: [], g: f };
+  if (!donateTCan(f)) return null;
+  for (const pl of pcPlacements(f, 'T', cache)) {
+    if (pl.tspin !== 'full' || pl.clears < 2) continue;
+    const r = donateChain(pl.g, ts - 1, cache);
+    if (r) return { path: [{ type:'T', cells: pl.cells, h: f.length }].concat(r.path), g: r.g };
+  }
+  return null;
+}
+
+// 行の空きマスの数の早見表
+const DONATE_MISS = Uint8Array.from({ length: PC_FULL_ROW + 1 }, (_, m) => COLS - pcPopcount(m));
+
+// 上の空とつながっている空きマス（ななめも可）。つながっていない所にはミノを入れられない
+function donateSky(f) {
+  const H = f.length, s = new Array(H).fill(0), F = PC_FULL_ROW;
+  const spread = (r, m) => {
+    const e = F & ~f[r];
+    m = (m | s[r]) & e;
+    for (let p = -1; p !== m;) { p = m; m |= ((m << 1) | (m >> 1)) & e; }
+    if (m === s[r]) return false;
+    s[r] = m; return true;
+  };
+  const near = m => (m | (m << 1) | (m >> 1)) & F;
+  spread(0, F);
+  for (let ch = true; ch;) {
+    ch = false;
+    for (let r = 1; r < H; r++) if (spread(r, near(s[r - 1]))) ch = true;
+    if (ch) { ch = false; for (let r = H - 2; r >= 0; r--) if (spread(r, near(s[r + 1]))) ch = true; }
+  }
+  return s;
+}
+
+// 2行以上そろえる Tスピンの形の置き方（向き・位置）が有るか。たどり着けるかは見ない足切り
+function donateTCan(f) {
+  const H = f.length, def = PIECE_DEF.T.cells, miss = DONATE_MISS;
+  let sky = null;
+  for (let y = 0; y + 1 < H; y++) {
+    if (miss[f[y]] > 3) continue;
+    // いっしょにそろう行が、2段以内の下に要る（上の行から順に見るので、下だけでよい）
+    if (miss[f[y + 1]] > 3 && (y + 2 >= H || miss[f[y + 2]] > 3)) continue;
+    const m = PC_FULL_ROW & ~f[y], c0 = 31 - Math.clz32(m & -m);
+    for (let st = 0; st < 4; st++) for (let i = 0; i < 4; i++) {
+      const cs = def[st], r0 = y - cs[i][0], c1 = c0 - cs[i][1];
+      if (!pcFits(f, 'T', st, r0, c1) || pcFits(f, 'T', st, r0 + 1, c1)) continue;
+      // 四隅のうち3つ以上がふさがっていること
+      let cn = 0;
+      for (let q = 0; q < 4; q++) {
+        const r = r0 + (q & 2), c = c1 + (q & 1) * 2;
+        if (c < 0 || c >= COLS || r >= H || (r >= 0 && (f[r] & (1 << c)))) cn++;
+      }
+      if (cn < 3) continue;
+      let n = 0;
+      for (let r = Math.max(0, r0); r < r0 + 3 && r < H; r++) {
+        let add = 0;
+        for (let j = 0; j < 4; j++) if (r0 + cs[j][0] === r) add |= 1 << (c1 + cs[j][1]);
+        if (add && (f[r] | add) === PC_FULL_ROW) n++;
+      }
+      if (n < 2) continue;
+      if (!sky) sky = donateSky(f);
+      for (let j = 0; j < 4; j++) if (r0 + cs[j][0] < 0 || (sky[r0 + cs[j][0]] >> (c1 + cs[j][1]) & 1)) return true;
+    }
+  }
+  return false;
+}
+// いまの盤面で、Tスピン（フル・2ライン以上）が打てるか
+// pcPlacements と同じ動かし方で調べるが、打てると分かった時点で終わる
+function donateTGood(f, cache) {
+  if (!donateTCan(f)) return false;
+  const ck = 'good' + pcKey(f), hit = cache.get(ck);
+  if (hit !== undefined) return hit;
+  cache.n = (cache.n || 0) + 1;      // 調べた回数。多すぎる問題はあきらめる目安にする
+  const def = PIECE_DEF.T.cells, H = f.length, W = COLS + 4;
+  const seen = new Uint8Array(4 * (H + 4) * W), stack = [];
+  const push = (st, r, c, bit) => {
+    const k = (st * (H + 4) + r + 2) * W + c + 2;
+    if (r < -2 || (seen[k] & bit) || !pcFits(f, 'T', st, r, c)) return;
+    seen[k] |= bit; stack.push(st, r, c, bit);
+  };
+  let top = 0; while (top < H && !f[top]) top++;
+  push(0, Math.max(0, top - 4), PIECE_DEF.T.spawnCol, 1);     // 何も無い上のほうは飛ばす
+  let ok = false;
+  while (stack.length && !ok) {
+    const bit = stack.pop(), c = stack.pop(), r = stack.pop(), st = stack.pop(), cs = def[st];
+    if (bit > 1 && !pcFits(f, 'T', st, r + 1, c) && r >= 0) {
+      let n = 0;
+      for (let y = r; y < r + 3 && y < H; y++) {
+        let add = 0;
+        for (let j = 0; j < 4; j++) if (r + cs[j][0] === y) add |= 1 << (c + cs[j][1]);
+        if (add && (f[y] | add) === PC_FULL_ROW) n++;
+      }
+      if (n >= 2 && pcTSpin(f, 'T', st, r, c, true, bit === 4) === 'full') { ok = true; break; }
+    }
+    push(st, r, c - 1, 1); push(st, r, c + 1, 1); push(st, r + 1, c, 1);
+    for (let dir = 1; dir < 4; dir += 2) {
+      const to = (st + dir) % 4, kicks = KICKS[PIECE_DEF.T.kickType][STATE_NAMES[st] + STATE_NAMES[to]];
+      for (let ki = 0; ki < kicks.length; ki++) {
+        const nr = r + kicks[ki][1], nc = c + kicks[ki][0];
+        if (pcFits(f, 'T', to, nr, nc)) { push(to, nr, nc, ki === 4 ? 4 : 2); break; }
+      }
+    }
+  }
+  cache.set(ck, ok);
+  return ok;
+}
+
+// 完成形 f0 から k 個のミノを逆に抜いて、開始盤面を作る。抜くのは、真上から落として置けるミノだけ。
+// clr=true なら「そのミノで1行消えた」ぶんの行も、ときどき挟む
+function donateCarve(f0, xm0, k, clr) {
+  const types = ['I', 'O', 'S', 'Z', 'J', 'L'], used = {}, path = [];
+  let cur = f0.slice(), xm = xm0.slice();
+  // 下が空いているのに上がふさがっている、その量。0になれば開始盤面にしてよい
+  const lid = a => {
+    let s = 0;
+    for (let c = 0; c < COLS; c++) {
+      const b = 1 << c; let n = 0;
+      for (let r = 0; r < a.length; r++) {
+        if (a[r] & b) { if (!(xm[r] & b)) n++; } else if (n) { s += n; break; }
+      }
+    }
+    return s;
+  };
+  for (let left = k; left > 0; left--) {
+    let full = -1;
+    if (clr && Math.random() < 0.25) {
+      let top = 0; while (!cur[top]) top++;
+      full = top + Math.floor(Math.random() * Math.min(4, cur.length - top));
+      cur.splice(full, 0, PC_FULL_ROW); xm.splice(full, 0, 0);
+    }
+    const H = cur.length, lid0 = lid(cur), good = [], any = [];
+    for (const t of types) {
+      if (used[t]) continue;
+      for (let st = 0; st < (t === 'O' ? 1 : 4); st++) {
+        const cs = PIECE_DEF[t].cells[st];
+        for (let r = 0; r < H; r++) for (let c = -2; c < COLS; c++) {
+          let ok = true;
+          for (let i = 0; i < 4 && ok; i++) {
+            const y = r + cs[i][0], x = c + cs[i][1];
+            ok = y < H && x >= 0 && x < COLS && !!(cur[y] & (1 << x));
+          }
+          if (!ok) continue;
+          const a = cur.slice();
+          for (let i = 0; i < 4; i++) a[r + cs[i][0]] &= ~(1 << (c + cs[i][1]));
+          if (full >= 0 && a[full] === PC_FULL_ROW) continue;
+          if (pcFits(a, t, st, r + 1, c)) continue;
+          let y = r; while (y > 0 && pcFits(a, t, st, y - 1, c)) y--;
+          if (y > 0) continue;
+          (lid(a) < lid0 ? good : any).push({ t: t, a: a, cells: cs.map(q => [r + q[0], c + q[1]]) });
+        }
+      }
+    }
+    const pool = lid0 && good.length && (left <= 2 || Math.random() < 0.8) ? good : good.concat(any);
+    if (!pool.length) return null;
+    const m = pool[Math.floor(Math.random() * pool.length)];
+    used[m.t] = true; cur = m.a;
+    path.unshift({ type: m.t, cells: m.cells, h: H });
+  }
+  if (lid(cur)) return null;
+  // 縦に深い溝だらけの地形は不自然なので、となりの列との段差の合計を見ておく
+  const hs = [];
+  for (let c = 0; c < COLS; c++) { let r = 0; while (r < cur.length && !(cur[r] & (1 << c))) r++; hs.push(cur.length - r); }
+  let rough = 0;
+  for (let c = 0; c + 1 < COLS; c++) rough += Math.min(5, Math.abs(hs[c] - hs[c + 1]));
+  return { f: cur, path: path, rough: rough };
+}
+
+// type のミノを f のどこか（たどり着けるかは見ない）に置いたとき、Tスピンが打てるようになることが有るか。
+// 最後の1個の置き場所を全部数え上げるのは重いので、その前の足切りに使う
+function donateLastCan(f, type, cache) {
+  const H = f.length, n = type === 'O' ? 1 : 4, miss = DONATE_MISS;
+  let top = 0; while (top < H && !f[top]) top++;
+  const from = Math.max(0, top - 4), sky = donateSky(f);
+  for (let st = 0; st < n; st++) {
+    const rows = [0, 0, 0, 0];
+    for (const [r, c] of PIECE_DEF[type].cells[st]) rows[r] |= 1 << c;
+    let a = 0, b = 3, all = rows[0] | rows[1] | rows[2] | rows[3], lo = 0;
+    while (!rows[a]) a++; while (!rows[b]) b--; while (!(all >> lo & 1)) lo++;
+    for (let i = a; i <= b; i++) rows[i] >>= lo;
+    all >>= lo;
+    for (let c = 0; (all << c) <= PC_FULL_ROW; c++) {
+      let now = false;
+      for (let r = from - 1; r + b < H; r++) {
+        // r+1 に置けるか（now は r に置けるか）
+        let below = r + 1 + b < H;
+        for (let i = a; i <= b && below; i++) if (r + 1 + i >= 0 && (f[r + 1 + i] & (rows[i] << c))) below = false;
+        let open = false;
+        if (now && !below) for (let i = a; i <= b; i++) if (r + i < 0 || (sky[r + i] & (rows[i] << c))) open = true;
+        if (open) {
+          let full = false, ok;
+          for (let i = a; i <= b; i++) if ((f[r + i] |= rows[i] << c) === PC_FULL_ROW) full = true;
+          if (full) {
+            const g = f.filter(m => m !== PC_FULL_ROW); while (g.length < H) g.unshift(0);
+            ok = donateTGood(g, cache);
+          } else ok = donateTGood(f, cache);
+          for (let i = a; i <= b; i++) f[r + i] &= ~(rows[i] << c);   // 元に戻す
+          if (ok) return true;
+        }
+        now = below;
+      }
+    }
+  }
+  return false;
+}
+
+// 渡したミノのうち need 個だけで（どれでも・どの順番でも）、Tスピンを ts 回決められてしまうか。
+// true=できてしまう / false=できない / null=調べる量が limit を超えた
+function donateTooEasy(f0, types, ts, need, limit) {
+  const cache = new Map();
+  // あと p 個置いて t 回打つには、そろえる行の空きマスが 4×(p+1) 以下の2行が近くに要る。無ければ見込みなし
+  const hope = (f, p, t) => {
+    const H = f.length, M = DONATE_MISS, lim = 4 * (p + 1);
+    let ok = false;
+    for (let y = 0; y < H && !ok; y++) {
+      const a = M[f[y]];
+      if (a < lim) for (let z = y + 1; z < H && z <= y + 2 + p; z++) if (a + M[f[z]] <= lim) { ok = true; break; }
+    }
+    if (!ok || t < 2) return ok;
+    const miss = f.map(m => M[m]).sort((a, b) => a - b);
+    let s = 0;
+    for (let i = 0; i < 2 * t; i++) s += miss[i];
+    return s <= 4 * (p + t);
+  };
+  let layer = new Map([['0|0|' + pcKey(f0), [0, 0, f0]]]);
+  for (let k = 0; ; k++) {
+    for (const [m, t, f] of layer.values()) {      // 回している間に足したものも、続けて見る
+      if (!donateTGood(f, cache)) continue;
+      if (t + 1 >= ts) return true;
+      for (const pl of pcPlacements(f, 'T', cache)) {
+        if (pl.tspin !== 'full' || pl.clears < 2) continue;
+        const key = m + '|' + (t + 1) + '|' + pcKey(pl.g);
+        if (!layer.has(key)) layer.set(key, [m, t + 1, pl.g]);
+      }
+    }
+    if (k >= need) return false;
+    const next = new Map(), p = need - k - 1;
+    for (const [m, t, f] of layer.values()) {
+      if (cache.n > limit) return null;
+      if (!hope(f, p + 1, ts - t)) continue;
+      for (let i = 0; i < types.length; i++) {
+        if (m >> i & 1 || (!p && !donateLastCan(f, types[i], cache))) continue;
+        for (const pl of pcPlacements(f, types[i], cache)) {
+          if (!hope(pl.g, p, ts - t)) continue;
+          if (!p && !donateTCan(pl.g)) continue;
+          const key = (m | 1 << i) + '|' + t + '|' + pcKey(pl.g);
+          if (!next.has(key)) next.set(key, [m | 1 << i, t, pl.g]);
+        }
+      }
+    }
+    layer = next;
+    if (cache.size > 6000) cache.clear();
+  }
+}
+
+// 「むずかしい」の問題を1つ作ってみる。だめなら null
+function donateHardTry(lv) {
+  if (!donatePlan || performance.now() > donatePlan.until) {
+    const tp = Math.random() < DONATE_TPL_RATE ? DONATE_TPLS[Math.floor(Math.random() * DONATE_TPLS.length)] : null;
+    donatePlan = { until: performance.now() + 2500, tp: tp, k: tp && Math.random() < 0.5 ? lv.give - 1 : lv.give };
+  }
+  const tp = donatePlan.tp, k = donatePlan.k, ts = tp ? tp.ts : 1;
+  const s = donateShape(tp);
+  if (!s) return null;
+  const end = donateChain(s.f, ts, new Map());
+  if (!end) return null;
+  // ドネイト: 打ったあとに、ふさいでいた穴がまた開くこと
+  if (!tp) { let r = 0; while (r < end.g.length && !(end.g[r] & (1 << s.hc))) r++; if (r < end.g.length) return null; }
+  let best = null;
+  for (let i = 0; i < 12; i++) {
+    const cv = donateCarve(s.f, s.xm, k, !lv.noclear);
+    if (cv && (!best || cv.rough < best.rough)) best = cv;
+  }
+  if (!best || best.rough > 22) return null;
+  const types = best.path.map(m => m.type);
+  if (donateTooEasy(best.f, types, ts, k - 1, 12000) !== false) return null;
+  // 最初から置き直して、本当にこの手順で解けることを確かめる（手順の情報もここで作る）
+  const cache = new Map(), path = [];
+  let f = best.f;
+  const want = best.path.concat(end.path);
+  for (let i = 0; i < want.length; i++) {
+    // 途中でラインを消すと、あとの手の行の番号は開始盤面より少ない段数で数えてある。下にそろえて直す
+    const key = cells => cells.map(q => q.join()).sort().join(' '), up = f.length - want[i].h;
+    const k2 = key(want[i].cells.map(q => [q[0] + up, q[1]]));
+    const pl = pcPlacements(f, want[i].type, cache).find(x => key(x.cells) === k2);
+    if (!pl || (want[i].type === 'T' && (pl.tspin !== 'full' || pl.clears < 2))) return null;
+    path.push({ type: want[i].type, cells: pl.cells, clears: pl.clears, soft: pl.soft, vertI: pl.vertI, tspin: pl.tspin });
+    f = pl.g;
+  }
+  let top = PC_PAD;
+  while (top < best.f.length && !best.f[top]) top++;
+  const rows = best.f.length - top, cut = top - PC_PAD;
+  donatePlan = null;
+  return {
+    rows: rows, hold: null, give: types.concat(new Array(ts).fill('T')),
+    grid: best.f.slice(top).map(m => Array.from({ length: COLS }, (_, c) => m & (1 << c) ? GARBAGE_COLOR : null)),
+    donate: { level: lv.id, noclear: !!lv.noclear, ts: ts, name: tp ? tp.name : null, x: null,
+              path: path.map(m => ({ ...m, cells: m.cells.map(([r, c]) => [r - cut, c]) })) },
   };
 }
 
@@ -5573,6 +5951,12 @@ function donateMirror(p) {
 function donateMake(lv, budget) {
   const t0 = performance.now(), limit = t0 + budget;
   while (performance.now() < limit) {
+    if (lv.id === 'hard') {
+      const h = donateHardTry(lv);
+      if (!h) continue;
+      donateStat.made++; donateStat.ms += performance.now() - t0;
+      return Math.random() < 0.5 ? donateMirror(h) : h;
+    }
     const tr = donateTerrain();
     if (!tr) continue;
     donateStat.tried++;
@@ -5621,6 +6005,10 @@ function donateSrc() {
     pcTSpin.toString(), pcPlacements.toString(),
     donateTerrain.toString(), donateBits.toString(), donateSearch.toString(),
     donateMirror.toString(), donateMake.toString(),
+    'const DONATE_TPLS=' + JSON.stringify(DONATE_TPLS) + ',DONATE_TPL_RATE=' + DONATE_TPL_RATE + ';let donatePlan=null;',
+    'const DONATE_MISS=Uint8Array.from({length:PC_FULL_ROW+1},(_,m)=>COLS-pcPopcount(m));',
+    donateShape.toString(), donateChain.toString(), donateSky.toString(), donateTCan.toString(), donateTGood.toString(),
+    donateCarve.toString(), donateLastCan.toString(), donateTooEasy.toString(), donateHardTry.toString(),
     '(' + donateWorkerMain.toString() + ')();',
   ].join('\n');
 }
@@ -5657,7 +6045,7 @@ function donateWait() {
     if (!donateWaiting) return;
     donateWaiting = false;
     donateHud('none');
-  }, 10000);
+  }, 20000);
   donateHud('wait');
   donatePrefetch();
 }
@@ -5713,13 +6101,19 @@ function donateRestart() {
 // 直前に置いたミノ。設置のたびに lock() が書き込む
 let donateLast = null;
 // 設置のたびに呼ばれる。決着が付いたら true。
-// Tを置いたとき、フルのTスピンで2行以上消せていればクリア。そうでなければ失敗。
+// Tを置いたとき、フルのTスピンで2行以上消せていればクリア（中盤テンプレの問題は、Tが残っていれば続ける）。
+// そうでなければ失敗。
 // T以外を置いたときは、打つミノがもう無くなっていれば失敗
 function donateJudge() {
   const last = donateLast; donateLast = null;
   if (!last) return false;
   let result = null;
-  if (last.type === 'T') result = (last.tSpin === 'full' && last.cleared >= 2) ? 'clear' : 'fail';
+  if (last.type === 'T') {
+    result = (last.tSpin === 'full' && last.cleared >= 2) ? 'clear' : 'fail';
+    // 残りのTの数。1手戻しても合うように、決めた回数ではなく残りを数える
+    const rest = nextQ.filter(q => q.type === 'T').length + (holdType === 'T' ? 1 : 0);
+    if (result === 'clear' && rest) { puzzleFieldMsg(TF('あと{0}回！', rest), '#facc15'); return false; }
+  }
   else if (!nextQ.length && holdType === null) result = 'fail';
   if (!result) return false;
   puzzleOver = true;
@@ -5728,11 +6122,17 @@ function donateJudge() {
   if (typeof clearAre === 'function') clearAre();
   puzzleHud(result);
   if (result === 'clear') {
-    puzzleFieldMsg('クリア！', '#4ade80');
+    const name = donateInfo().name;      // 中盤テンプレの形だったら、名前も見せる
+    puzzleFieldMsg(name ? T('クリア！') + '\n' + T(name) : 'クリア！', '#4ade80', !!name, name ? 1800 : 1200);
     clearTimeout(puzzleNextTimer);
-    puzzleNextTimer = setTimeout(() => { if (puzzleMode) nextPuzzle(); }, 800);
+    puzzleNextTimer = setTimeout(() => { if (puzzleMode) nextPuzzle(); }, name ? 1800 : 800);
   }
   return true;
+}
+// いま出ている問題の情報（ts=打つTの数 / name=中盤テンプレの名前）
+function donateInfo() {
+  const p = puzzleLog[puzzleAt];
+  return { ts: (p && p.donate && p.donate.ts) || 1, name: (p && p.donate && p.donate.name) || null };
 }
 
 // 答えを見る: 最初の状態に戻してから、見つけてある手順をパフェ探索の手順窓と同じ見せ方で出す
@@ -5750,7 +6150,7 @@ function donateAnswer() {
   pcSteps = pcSolutions[0].steps;
   openPcSteps();
   const t = document.querySelector('#pcWin .sw-title');
-  if (t) t.textContent = T('ドネイトの手順');
+  if (t) t.textContent = p.donate.name ? TF('{0}の手順', T(p.donate.name)) : T('ドネイトの手順');
 }
 
 // 画面の表示を、いまの状態に合わせる（puzzleHud から呼ばれる）
@@ -5759,7 +6159,17 @@ function donateHud(kind) {
   donateBtnStyle(on);
   const panel = document.getElementById('donatePanel');
   if (panel) panel.style.display = on ? '' : 'none';
-  puzzleNotice(kind, 'Tスピンダブルを\n決められませんでした');
+  const ts = donateInfo().ts, ready = on && puzzleAt >= 0 && !donateWaiting;
+  puzzleNotice(kind, ts > 1 ? TF('Tスピンを{0}回\n決められませんでした', ts) : 'Tスピンダブルを\n決められませんでした');
+  const goal = document.getElementById('donateGoal');
+  if (goal) {
+    goal.style.display = ready ? '' : 'none';
+    goal.textContent = ts > 1 ? TF('目標：\nTスピン{0}回', ts) : T('目標：\nTスピンダブル');
+    goal.style.color = ts > 1 ? '#facc15' : '#9ca3af';
+  }
+  // Tスピンを2回以上決める問題は、最初の1手を置くまで目標を盤面の上にも出す
+  if (ready && !kind && ts > 1 && puzzleStart && nextQ.length === puzzleStart.queue.length)
+    puzzleFieldMsg(TF('Tスピンを{0}回\n決めよう', ts), '#facc15', true, 2500);
   const prev = document.getElementById('donatePrevBtn');
   if (prev) { const ok = puzzleAt > 0; prev.style.opacity = ok ? '' : '0.45'; prev.disabled = !ok; }
   renderDonateLevels();
@@ -5772,7 +6182,8 @@ function renderDonateLevels() {
     const b = document.createElement('button');
     b.className = 'rand-num' + (lv.id === donateId ? ' sel' : '');
     b.textContent = T(lv.name);
-    b.title = TF('準備のミノ{0}個のあと、Tスピンダブルを打つ問題を出します', lv.give);
+    b.title = lv.id === 'hard' ? T('渡されたミノを全部使わないと解けない問題を出します。たまに中盤テンプレの形も出ます')
+                               : TF('準備のミノ{0}個のあと、Tスピンダブルを打つ問題を出します', lv.give);
     b.addEventListener('click', () => setDonateLevel(lv.id));
     box.appendChild(b);
   }
@@ -10111,7 +10522,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.24.0';
+const APP_VERSION = '2.25.0';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;

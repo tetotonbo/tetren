@@ -272,5 +272,17 @@
  "ドネイトの手順": "Donation solution",
  "ILSZパフェ積み": "ILSZ PC opener",
  "L・S・Z・Iを積み終えた形から始めます。7個のミノ（ホールド可）のうち6手でパフェにします": "Starts from the shape with L, S, Z and I placed. Make a Perfect Clear in 6 of the 7 pieces (hold allowed).",
- "L・S・Z・Iを積み終えた形から始めます": "Starts from the shape with L, S, Z and I placed"
+ "L・S・Z・Iを積み終えた形から始めます": "Starts from the shape with L, S, Z and I placed",
+ "あと{0}回！": "{0} more!",
+ "{0}の手順": "{0} solution",
+ "Tスピンを{0}回\n決められませんでした": "You did not land\n{0} T-spins",
+ "目標：\nTスピン{0}回": "Goal:\n{0} T-spins",
+ "目標：\nTスピンダブル": "Goal:\nT-spin double",
+ "Tスピンを{0}回\n決めよう": "Land {0} T-spins",
+ "渡されたミノを全部使わないと解けない問題を出します。たまに中盤テンプレの形も出ます": "Every problem needs all the pieces you are given. Midgame setups appear now and then.",
+ "千鳥格子": "Chidorigoshi",
+ "TDアタック": "TD Attack",
+ "キングクリムゾン": "King Crimson",
+ "TSTタワー": "TST Tower",
+ "ダブルダガー": "Double Dagger"
 }
