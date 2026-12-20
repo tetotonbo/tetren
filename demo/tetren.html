@@ -337,6 +337,8 @@ button, label, .ctrl-lbl, [data-pos] {
 /* テンプレートの窓。複数パターンは横に並べる */
 #tplWin .pc-cv-wrap, #tplWin2 .pc-cv-wrap { align-items:flex-end; gap:12px; }
 #tplWin .pc-cv-wrap.vert, #tplWin2 .pc-cv-wrap.vert { flex-direction:column; align-items:center; overflow:auto; }
+/* 4パターン以上は、2列・3列に折り返して並べる（列数は JS で入れる） */
+#tplWin .pc-cv-wrap.grid, #tplWin2 .pc-cv-wrap.grid { display:grid; justify-content:center; align-content:center; align-items:end; overflow:auto; }
 .tpl-pat { display:flex; flex-direction:column; align-items:center; gap:2px; }
 .tpl-cap { font-size:10px; color:#9ca3af; }
 /* 組める確率。絵の下に小さく出す */
@@ -883,6 +885,7 @@ const I18N_EN = {
 "2巡目からは7ミノすべて出ます。": "From the second bag all 7 pieces appear.",
 "2巡目が複数あるテンプレート（はちみつ砲）は「次の巡」を押すたびに切り替わる": "For templates with several second bags (Hachimitsu), Next bag cycles through them.",
 "2巡目に進んだとき、1巡目で組んだブロックを灰色（おじゃまブロックと同じ色）で表示するようにした": "When you move on to the second bag, the blocks from the first bag are shown in grey, the same colour as garbage.",
+"2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした": "In second-bag pictures, only cells that still hold the same piece as the first bag are drawn gray.",
 "40LINE はタイムを計ります。マラソン は10ライン消すごとに落下が速くなります": "40 LINE times you. Marathon makes the pieces fall faster every 10 lines.",
 "40LINEが、せりあがりの設定を開いたりDPC・ミノ欠けの選択画面を開いたりしただけで解除されていたのを修正。画面を開くだけなら40LINEは続く": "Fixed 40LINE being cancelled merely by opening the garbage settings or the DPC / missing-piece picker. Opening a panel now leaves the 40LINE run going.",
 "40LINE再スタート": "Restart 40 LINE",
@@ -1201,6 +1204,7 @@ const I18N_EN = {
 "はちみつ砲 2巡目": "Hachimitsu (2nd bag)",
 "はちみつ砲に1巡目の2パターン目（Jを左側に立てる形）を追加": "Added a second first-bag pattern to Hachimitsu, with the J standing on the left.",
 "はちみつ砲の1パターン目を組み終えると、専用の2巡目（3パターン）を自動で表示するようにした": "Finishing the first Hachimitsu pattern now shows its own second bag (3 patterns) automatically.",
+"はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）": "The second bag that follows the second Hachimitsu pattern now has 6 patterns instead of 2 (shapes that start with the first J on the right are shown together with the rest).",
 "はちみつ砲の2パターン目を組み終えると、専用の2巡目（2パターン）を自動で表示するようにした": "Finishing the second Hachimitsu pattern now shows its own second bag (2 patterns) automatically.",
 "ひとつ前の巡に戻ります": "Goes back to the previous bag",
 "ふつう": "Normal",
@@ -1352,6 +1356,7 @@ const I18N_EN = {
 "バージョン履歴": "Version history",
 "バージョン履歴は大きな変更（A.B.C の C が 0 の版）だけを出すようにした": "The version history now lists only major changes (releases where C in A.B.C is 0).",
 "パステル": "Pastel",
+"パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）": "Templates with four or more patterns now wrap into two or three columns. If moving to the next bag would make the pictures too small, the window grows downward (and returns to its size when you go back).",
 "パターンごとに名前を付けられるようにした（迷走砲2巡目は「理想形／妥協系①／妥協系②」）": "Patterns can now be named (the Meiso Cannon second bag is Ideal / Compromise 1 / Compromise 2).",
 "パッチ（細かい修正）も含めて全部表示します": "Show everything, including patch releases",
 "パフェ": "PC",
@@ -3158,6 +3163,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.21.0 / 2.20.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）</li><li>パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）</li><li>2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.20.0 / 2.19.0</span><span class="vl-date">2026-11-28</span></div><ul><li>ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される</li><li>切り替えると、先に作ってあった問題は捨てて、新しい設定で作り直す。自分で準備中にラインを消しても失敗にはならず、TSD以上を打てばクリア。OFFのときはこれまでと同じ</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.19.0 / 2.18.0</span><span class="vl-date">2026-11-28</span></div><ul><li>「ドネイトパズル」を追加。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で出す。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさは準備のミノの数で、やさしい2個／ふつう3個／むずかしい4個から選べる</li><li>出す前に、手順どおりに置けば必ず解けることを確かめている。詰まったら「答えを見る」で手順が出る。問題は遊んでいるあいだに裏で先に作るので、「次の問題」はすぐ出る（PC版・スマホ版とも）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.18.0 / 2.17.0</span><span class="vl-date">2026-11-28</span></div><ul><li>パフェパズルに「ILSZパフェ積み」を追加。左にL・S・Z、右端に縦のIを置いた形（空き24マス）から始め、6手でパフェを作る。配られるのは、1巡目の残りのT・O・Jを順番ランダムに並べたものと、続く巡のミノ4個の計7個で、ホールドも使える</li><li>出す前に、その7個で本当にパフェが作れることを探索で確かめている（作れない並びは引き直す）。「答えを見る」で手順が出る。左右反転は設定に従い、反転すると残りはT・O・Lになる（Iミノホールドの設定は使わない）</li></ul></div>
@@ -9925,6 +9931,42 @@ const TEMPLATES = [
       'JJSS..LJ..',
       'IIII......',
     ],
+    [   // Jが左右に1つずつ
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'JSS.ZZLLLJ',
+      'JSS...OOLJ',
+      'JJSS..OO..',
+      'IIII......',
+    ],
+    [   // 1巡目のJを右に置いたとき
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZJOOJ',
+      'ISS...JOOJ',
+      'ILSS..JJ..',
+      'ILLL......',
+    ],
+    [   // 1巡目のJを右に置いたとき
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJJ',
+      'ISS.ZZLLSJ',
+      'IOO...LSSJ',
+      'IOOJ..LS..',
+      'IJJJ......',
+    ],
+    [   // 右をJ・L・Oで埋める
+      'IIII.ZZTOO',
+      'LLL.ZZTTOO',
+      'SSL..ZZTJL',
+      'JSS.ZZJJJL',
+      'JSS...OOLL',
+      'JJSS..OO..',
+      'IIII......',
+    ],
   ] },
   { id:'meiso22', name:'迷走砲 2巡目', auto:true, caps: ['理想形', '妥協系①', '妥協系②'], pats: [
     [
@@ -10029,8 +10071,17 @@ const TPL_CELL = 24;    // 既定のマスの大きさ（あとで窓ごと広�
 const TPL_PROB_H = 34;  // 絵の下に出す「組める確率」の行の高さ（見出し＋数字で28＋すき間）
 const TPL_MIN_W = 340;  // 下のボタンが収まる最小の幅
 let tplCur = null, tplCell = TPL_CELL, tplCell2 = TPL_CELL;
-// 複数パターンの並べ方（縦に積むか）。窓ごとに、絵が大きくなるほうを自動で選ぶ
-let tplVert1 = false, tplVert2 = false;
+// 複数パターンを何列で並べるか。窓ごとに、絵がいちばん大きくなる列数を自動で選ぶ
+let tplCols1 = 1, tplCols2 = 1;
+const TPL_MANY = 4;        // これ以上のパターン数は、2列・3列の折り返しも試す
+const TPL_MANY_CELL = 18;  // そのときのマスの大きさの上限（窓が大きくなりすぎないように）
+// 試す列数。3パターンまでは横一列か縦一列だけ
+function tplColsTry(n) {
+  if (n < TPL_MANY) return n > 1 ? [n, 1] : [1];
+  return Array.from({ length: n }, (_, i) => n - i);
+}
+// 絵1枚の上下に付く文字のぶんの高さ。枚数が多いと絵が細く、確率が3行に折り返す
+function tplCapH(n) { return (n > 1 ? 16 : 0) + TPL_PROB_H + (n >= TPL_MANY ? 14 : 0); }
 let tplBase = null;   // 2巡目に進んだとき、1巡目で組んだ形（灰色で描く）
 let tplHist = [];     // 巡を行き来するための履歴 [{ t, base }]
 let tplFwdIdx = 0;    // 「次の巡」を押した回数（2巡目が複数あるとき順に見る）
@@ -10072,7 +10123,7 @@ function openTemplate(id) {
   tplHist = []; tplFwdIdx = 0; tplManual = false;
   const fit = tplFitCell(t);   // 画面からはみ出さない大きさ・並べ方で出す
   tplCell = tplCell2 = fit.cell;
-  tplVert1 = tplVert2 = fit.vert;
+  tplCols1 = tplCols2 = fit.cols;
   closeShot();
   closeTemplate();
   // 開幕から試せるよう、地形もミノ順もリセットしてから出す
@@ -10121,7 +10172,7 @@ function openTplMirrorWin() {
   if (!tplCur || !document.getElementById('tplWin')) return;
   if (document.getElementById('tplWin2')) return;
   const fit2 = tplFitCell(tplCur);
-  tplCell2 = fit2.cell; tplVert2 = fit2.vert;
+  tplCell2 = fit2.cell; tplCols2 = fit2.cols;
   const win = document.createElement('div');
   win.className = 'shot-win';
   win.id = 'tplWin2';
@@ -10183,18 +10234,19 @@ function toggleTplMirrorWin() { setTplMirrorWin(!opts.tplMirrorWin); }
 function tplFitCell(t) {
   const pats = t.pats ? t.pats : [t.rows];
   const rows = Math.max(...pats.map(x => x.length));
-  const n = pats.length, capH = (n > 1 ? 16 : 0) + TPL_PROB_H;
+  const n = pats.length, capH = tplCapH(n);
   const maxW = Math.min(window.innerWidth - 24, 820);
   const maxH = Math.min(window.innerHeight - 24, 680) - SHOT_BAR_H - PC_NAV_H;
-  const fit = (vert) => {
-    const needW = c => vert ? (COLS * c + 16) : (COLS * c * n + 12 * (n - 1) + 16);
-    const needH = c => vert ? ((rows * c + capH) * n + 12 * (n - 1)) : (rows * c + capH);
-    let cell = TPL_CELL;
+  let best = null;
+  for (const cols of tplColsTry(n)) {
+    const lines = Math.ceil(n / cols);
+    const needW = c => COLS * c * cols + 12 * (cols - 1) + 16;
+    const needH = c => (rows * c + capH) * lines + 12 * (lines - 1);
+    let cell = n >= TPL_MANY ? TPL_MANY_CELL : TPL_CELL;
     while (cell > 8 && (needW(cell) > maxW || needH(cell) > maxH)) cell--;
-    return cell;
-  };
-  const yoko = fit(false), tate = n > 1 ? fit(true) : 0;
-  return tate > yoko ? { cell: tate, vert: true } : { cell: yoko, vert: false };
+    if (!best || cell > best.cell) best = { cell, cols };
+  }
+  return best;
 }
 // 中身に合わせて窓の大きさを決める
 // バー・ボタン列・余白のぶんの高さ。実際に測って、絵がちょうど収まるようにする
@@ -10214,14 +10266,12 @@ function tplSizeWin(id, cell) {
   if (!win || !tplCur) return;
   const two = (id === 'tplWin2');
   cell = cell || (two ? tplCell2 : tplCell);
-  const vert = two ? tplVert2 : tplVert1;
+  const cols = two ? tplCols2 : tplCols1;
   const pats = tplPats();
   const rows = Math.max(...pats.map(x => x.length));
-  const n = pats.length, capH = (n > 1 ? 16 : 0) + TPL_PROB_H;
-  const w = vert ? Math.max(COLS * cell + 16, TPL_MIN_W)
-                 : Math.max(COLS * cell * n + 12 * (n - 1) + 16, TPL_MIN_W);
-  const h = (vert ? (rows * cell + capH) * n + 12 * (n - 1)
-                  : rows * cell + capH) + tplChromeH(win);
+  const n = pats.length, lines = Math.ceil(n / cols);
+  const w = Math.max(COLS * cell * cols + 12 * (cols - 1) + 16, TPL_MIN_W);
+  const h = (rows * cell + tplCapH(n)) * lines + 12 * (lines - 1) + tplChromeH(win);
   win.style.width  = w + 'px';
   win.style.height = h + 'px';
 }
@@ -10715,7 +10765,8 @@ function tplGoPrev() {
 }
 function tplAfterChange() {
   drawTemplate();   // 見出しも drawTemplate で付け直す（反転の印ごと）
-  fitTplCanvas();   // 窓の外枠はそのままで、中の絵だけ大きさを合わせる
+  tplGrowWin('tplWin'); tplGrowWin('tplWin2');   // パターンが多い巡だけ、窓を下に伸ばす
+  fitTplCanvas();   // それ以外は窓の外枠はそのままで、中の絵だけ大きさを合わせる
 }
 // 組み終わったパターンを探す。左右反転して組んだときも同じ続きへ進める
 // （mir はどちらで組んだか。反転なら、別画面を出していないと続きが見えない）
@@ -10761,45 +10812,81 @@ function tplPats() {
   return tplRawPats(tplCur);
 }
 function tplRows() { return tplPats()[0]; }   // 1枚目（判定や確認に使う）
-// そのすき間に入るマスの大きさ（並べ方ごと）
-function tplCellIn(w, h, n, rows, vert) {
-  const capH = (n > 1 ? 16 : 0) + TPL_PROB_H;
+// そのすき間に入るマスの大きさ（列数ごと）
+function tplCellIn(w, h, n, rows, cols) {
+  const lines = Math.ceil(n / cols);
   // 絵には枠線が1pxずつ付くので、その2pxを絵の数だけ引いておく
-  return Math.floor(vert
-    ? Math.min((w - 2) / COLS, (h - capH * n - 12 * (n - 1)) / (rows * n))
-    : Math.min((w - 12 * (n - 1) - 2 * n) / (COLS * n), (h - capH) / rows));
+  return Math.floor(Math.min((w - 12 * (cols - 1) - 2 * cols) / (COLS * cols),
+                             (h - tplCapH(n) * lines - 12 * (lines - 1)) / (rows * lines)));
 }
-// その窓に合う「並べ方とマスの大きさ」。絵が大きくなるほうを自動で選ぶ。窓が無ければ null
+// その窓に合う「列数とマスの大きさ」。絵が大きくなるほうを自動で選ぶ。窓が無ければ null
 function tplFitToWrap(id) {
   const wrap = document.querySelector('#' + id + ' .pc-cv-wrap');
   if (!wrap || !tplCur) return null;
   const pats = tplPats();
   const rows = Math.max(...pats.map(p => p.length));
   const n = pats.length, w = wrap.clientWidth, h = wrap.clientHeight;
-  const yoko = tplCellIn(w, h, n, rows, false), tate = tplCellIn(w, h, n, rows, true);
-  return { cell: Math.max(5, yoko, tate), vert: n > 1 && tate > yoko };
+  let best = null;
+  for (const cols of tplColsTry(n)) {
+    const cell = tplCellIn(w, h, n, rows, cols);
+    if (!best || cell > best.cell) best = { cell, cols };
+  }
+  best.cell = Math.max(5, best.cell);
+  return best;
+}
+// 巡を切り替えてパターンが増えたとき、絵が小さくなりすぎないよう窓を下に伸ばす。
+// 横幅と位置は変えない。パターンが少ない巡に戻ったら、伸ばす前の高さに戻す
+// （伸ばしたあとに自分で大きさを変えていたら、そのままにする）
+function tplGrowWin(id) {
+  const win = document.getElementById(id);
+  if (!win || !tplCur) return;
+  if (win.dataset.grown) {
+    if (win.style.height === win.dataset.grown) win.style.height = win.dataset.keep;
+    delete win.dataset.grown; delete win.dataset.keep;
+  }
+  const pats = tplPats(), n = pats.length;
+  if (n < TPL_MANY) return;
+  const now = tplFitToWrap(id);
+  const wrap = win.querySelector('.pc-cv-wrap');
+  const rows = Math.max(...pats.map(p => p.length));
+  const r = win.getBoundingClientRect(), chrome = tplChromeH(win);
+  const room = window.innerHeight - 8 - r.top - chrome;
+  for (let cell = TPL_MANY_CELL; cell > now.cell; cell--) {
+    for (const cols of tplColsTry(n)) {
+      const lines = Math.ceil(n / cols);
+      const h = (rows * cell + 2 + tplCapH(n)) * lines + 12 * (lines - 1);
+      if (COLS * cell * cols + 12 * (cols - 1) + 2 * cols > wrap.clientWidth || h > room) continue;
+      win.dataset.keep = win.style.height;
+      win.style.height = Math.ceil(h + chrome) + 'px';
+      win.dataset.grown = win.style.height;
+      return;
+    }
+  }
 }
 function fitTplCanvas() {
   const a = tplFitToWrap('tplWin'), b = tplFitToWrap('tplWin2');
   let moved = false;
   if (a) {
     if (a.cell !== tplCell)  { tplCell  = a.cell; moved = true; }
-    if (a.vert !== tplVert1) { tplVert1 = a.vert; moved = true; }
+    if (a.cols !== tplCols1) { tplCols1 = a.cols; moved = true; }
   }
   if (b) {
     if (b.cell !== tplCell2) { tplCell2 = b.cell; moved = true; }
-    if (b.vert !== tplVert2) { tplVert2 = b.vert; moved = true; }
+    if (b.cols !== tplCols2) { tplCols2 = b.cols; moved = true; }
   }
   if (moved) drawTemplate();
 }
-// 窓1枚に絵を描く。flip はその窓が反転側かどうか、cell はマスの大きさ、vert は縦並びか
-function tplPaintWin(id, flip, cell, vert) {
+// 窓1枚に絵を描く。flip はその窓が反転側かどうか、cell はマスの大きさ、cols は列数
+function tplPaintWin(id, flip, cell, cols) {
   const wrap = document.querySelector('#' + id + ' .pc-cv-wrap');
   if (!wrap || !tplCur) return null;
   const list = tplRawPats(tplCur);
   const pats = flip ? list.map(tplMirror) : list;
   const base = tplBase ? (flip ? tplMirror(tplBase) : tplBase) : null;
-  wrap.classList.toggle('vert', !!vert && pats.length > 1);
+  wrap.classList.toggle('vert', cols === 1 && pats.length > 1);
+  const grid = cols > 1 && cols < pats.length;
+  wrap.classList.toggle('grid', grid);
+  wrap.style.gridTemplateColumns = grid ? 'repeat(' + cols + ', ' + (COLS * cell + 2) + 'px)' : '';
   wrap.innerHTML = '';
   pats.forEach((rows, i) => {
     const box = document.createElement('div');
@@ -10825,7 +10912,7 @@ function tplPaintWin(id, flip, cell, vert) {
       for (let c = 0; c < COLS; c++) {
         const ch = line[c];
         if (!ch || ch === '.') continue;
-        const old = bline && bline[c] && bline[c] !== '.';   // 1巡目で置いたマス
+        const old = bline && bline[c] === ch;   // 1巡目で置いたマス（同じミノのときだけ）
         const col = (ch === 'X' || old) ? GARBAGE_COLOR : pieceColor(ch);
         withSkin(visibleSkinId(), () => drawSkinCell(g, c * cell, r * cell, cell, col, ok ? 1 : 0.25));
       }
@@ -10860,11 +10947,11 @@ function tplSetTitle(id, flipped) {
 }
 function drawTemplate() {
   if (!tplCur) return;
-  const pats = tplPaintWin('tplWin', false, tplCell, tplVert1);
+  const pats = tplPaintWin('tplWin', false, tplCell, tplCols1);
   if (!pats) return;
   tplSetTitle('tplTitle', false);
   // 別画面は向きだけ逆。確率は左右反転しても同じ数字なので、鍵をまとめて二度計算しない
-  if (tplPaintWin('tplWin2', true, tplCell2, tplVert2)) tplSetTitle('tplTitle2', true);
+  if (tplPaintWin('tplWin2', true, tplCell2, tplCols2)) tplSetTitle('tplTitle2', true);
   tplProbWant(pats);
   const fb = document.getElementById('tplFlipBtn');   // 別画面が出ていれば押す意味が無い
   if (fb) fb.style.display = opts.tplMirrorWin ? 'none' : '';
@@ -11752,7 +11839,7 @@ function kcMatch(id, code) {
 //   MINOR … 後方互換のある機能追加
 //   PATCH … 不具合修正・数値調整
 // 変更履歴は CHANGELOG.md を参照。
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.20.0';
 
 (function showVersion(){
   const el = document.getElementById('verLabel');
