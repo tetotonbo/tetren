@@ -76,6 +76,8 @@ canvas { display:block; }
   color:#4ade80; text-shadow:0 3px 14px rgba(0,0,0,.95);
   opacity:0; transition:opacity .35s;
 }
+/* 失敗などのお知らせは「クリア！」より少し小さく。改行はそのまま出す */
+#puzzleField.small { font-size:21px; line-height:1.3; letter-spacing:0; white-space:pre-line; }
 /* 盤面に重ねる READY / GO!。押せないように素通りさせる */
 #tdMsg {
   position:absolute; inset:0; z-index:3; display:none;
@@ -446,8 +448,6 @@ input:checked + .tgl::after { transform:translateX(8px); }
 #helpPanel .cfg-tab { padding:7px 4px; }
 
 /* パフェパズル */
-#puzzleMsg, #donateMsg { font-size:9px; text-align:center; margin-top:2px; line-height:1.35; color:#d1d5db; }
-#puzzleMsg:empty, #donateMsg:empty { display:none; }   /* 何も出さないときは隙間を作らない */
 #puzzleAnsBtn, #donateAnsBtn { background:#4a2b33; border-color:#6b3a44; }   /* 答えは少し赤みがかった色 */
 #puzzleLevelRow, #donateLevelRow { display:flex; flex-wrap:wrap; gap:2px; margin-top:2px; }
 /* 難しさは縦に積む。横に3つ並べると、1文字ずつの縦書きになって読めない */
@@ -772,8 +772,8 @@ const I18N_EN = {
 "DPCセット。選んだミノをHOLDした状態にして、ミノの順番をリセットします": "DPC setup. Puts the piece you choose into hold and deals the pieces again from the start.",
 "DPCセットの選択画面に 「ランダム」 を追加し、ミノ欠けと同じ 2×4 の並びにした": "Added Random to the DPC setup picker and laid it out 2×4, the same as Custom bag.",
 "DPCセット・ミノ欠け・パフェ探索・デカミノ・REN・せりあがり … 練習のモード": "DPC setup, Custom bag, PC finder, Big pieces, C4W and Garbage — the practice modes.",
+"DPCセット・ミノ欠け・パフェ探索・パズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります": "DPC setup, Custom bag, PC finder, Puzzles, Big pieces, C4W, Garbage — practice modes. TD defense is inside Garbage.",
 "DPCセット・ミノ欠け・パフェ探索・パフェパズル・デカミノ・REN・せりあがり … 練習のモード": "DPC setup, Custom bag, PC finder, PC puzzle, Big pieces, C4W and Garbage — the practice modes.",
-"DPCセット・ミノ欠け・パフェ探索・パフェパズル・ドネイトパズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります": "DPC setup, Custom bag, PC finder, PC puzzle, Donation puzzle, Big pieces, C4W, Garbage — practice modes. TD defense is inside Garbage.",
 "DPCセット再": "DPC setup again",
 "DROPボタンを、指を離した瞬間でなく押した瞬間に効くようにした（左回転・右回転・HOLD と同じ）。あわせて、配置編集でボタンをつかんだときに回転・HOLD・DROP が効いてしまうのをやめた": "The DROP button now fires the moment you press it, not when you lift your finger (same as rotate left / rotate right / HOLD). Rotate, HOLD and DROP also no longer fire while you are dragging a button in layout edit mode.",
 "DT砲": "DT Cannon",
@@ -890,7 +890,7 @@ const I18N_EN = {
 "TD対策：REN開始前にゲームオーバー": "TD defense: game over before REN started",
 "TD対策：{0}REN 受けきりました！": "TD defense: survived {0} REN!",
 "TD対策：{0}RENまで耐えました": "TD defense: held out to {0} REN",
-"Tスピンダブルを決められませんでした": "The T-spin double was not made",
+"Tスピンダブルを\n決められませんでした": "The T-spin double\nwas not made",
 "Tスピンダブル想定": "For T-Spin Double",
 "Tスピントリプル → Tスピンダブル → REN という、いま一番強いとされる攻めを再現します。": "Reproduces T-Spin Triple → T-Spin Double → REN, currently considered the strongest attack.",
 "Tスピントリプル → Tスピンダブル → REN を再現します。": "Reproduces T-Spin Triple → T-Spin Double → REN.",
@@ -966,6 +966,9 @@ const I18N_EN = {
 "「デザイン」の4項目の行間を詰めた（8px → 3px）": "Tightened the spacing of the four Display rows (8px → 3px).",
 "「デザイン」の4項目（ゴースト・軸表示・グリッド・配置編集）を一回り小さくした": "Made the four Display rows (ghost, axis, grid, edit layout) a notch smaller.",
 "「ドネイトパズル」を追加。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で出す。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさは準備のミノの数で、やさしい2個／ふつう3個／むずかしい4個から選べる": "Added Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double — afterwards the pit you covered opens up again. Difficulty is the number of setup pieces: Easy 2, Normal 3 or Hard 4.",
+"「パズル」のドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます": "Puzzles → Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double. If you get stuck, Show the answer lays out the solution.",
+"「パズル」のパフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます": "Puzzles → PC puzzle. It builds a board that can be cleared completely — Easy (2–4 rows, 3 pieces), Normal (4 rows, 4 pieces), Hard (4 rows, 6 pieces), Opening stack (the shape left after the first bag) or ILSZ PC opener (the shape with L, S, Z and I placed). If you get stuck, Show the answer lays out the solution.",
+"「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）": "Combined the PC puzzle and Donation puzzle buttons into one Puzzles button. Press it to open and choose which one to play (Puzzles is also green while you play).",
 "「パフェ探索」タブに「閉じる」ボタンが無かったのを修正": "Fixed the missing Close button on the PC finder tab.",
 "「パフェ探索」タブの並びを 制限時間 → 候補を複数出す → 候補の数 → 優先順位をつける → 優先するもの に変更": "Reordered the PC finder tab: time limit → show multiple solutions → number of solutions → rank them → sort by.",
 "「パフェ探索」ボタンを追加。いまの地形と、操作中・HOLD・NEXT のミノだけで": "Added a PC finder button, which uses only the current board and the active, held and next pieces",
@@ -1219,7 +1222,6 @@ const I18N_EN = {
 "ドネイトの手順": "Donation solution",
 "ドネイトを練習したい": "I want to practice donations",
 "ドネイトパズル": "Donation puzzle",
-"ドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます": "Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double. If you get stuck, Show the answer lays out the solution.",
 "ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される": "Added “No line clears” to the Donation puzzle. When on, only problems whose answer has the setup pieces clear no lines are given (the T-spin still clears two or more lines, and the donation conditions are unchanged). Toggle it with the button under the difficulty buttons; the setting is saved.",
 "ドラッグ＆ドロップ／貼り付けも可": "Drag and drop or paste works too",
 "ハードドロップ": "Hard drop",
@@ -1228,6 +1230,9 @@ const I18N_EN = {
 "バージョン履歴": "Version history",
 "バージョン履歴は大きな変更（A.B.C の C が 0 の版）だけを出すようにした": "The version history now lists only major changes (releases where C in A.B.C is 0).",
 "パステル": "Pastel",
+"パズル": "Puzzles",
+"パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした": "Puzzle messages such as “The T-spin double was not made”, “The board did not come out empty” and “Building a problem…” now appear over the board, like “Clear!”, slightly smaller.",
+"パズル（パフェ・ドネイト）": "Puzzles (PC / Donation)",
 "パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）": "Templates with four or more patterns now wrap into two or three columns. If moving to the next bag would make the pictures too small, the window grows downward (and returns to its size when you go back).",
 "パターンごとに名前を付けられるようにした（迷走砲2巡目は「理想形／妥協系①／妥協系②」）": "Patterns can now be named (the Meiso Cannon second bag is Ideal / Compromise 1 / Compromise 2).",
 "パッチ（細かい修正）も含めて全部表示します": "Show everything, including patch releases",
@@ -1246,9 +1251,9 @@ const I18N_EN = {
 "パフェの手順ウィンドウの表示を 「火力・SD・消去」の順に変更（これまでは火力・消去・SD）": "The PC steps window now shows attack, SD and clears in that order (it used to be attack, clears, SD).",
 "パフェパズル": "PC puzzle",
 "パフェパズル … パフェができる問題を自動で作り、出されたミノだけで解きます": "PC puzzle — builds a board that can be cleared completely, to be solved with the pieces you are given.",
-"パフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます": "PC puzzle. It builds a board that can be cleared completely — Easy (2–4 rows, 3 pieces), Normal (4 rows, 4 pieces), Hard (4 rows, 6 pieces), Opening stack (the shape left after the first bag) or ILSZ PC opener (the shape with L, S, Z and I placed). If you get stuck, Show the answer lays out the solution.",
 "パフェパズルで「空になりませんでした」となったあとも、1手戻せるようにした。戻すとその時点から打ち直せる。あわせて、残り手数の表示がミノを置くたびに減るようにした（これまでは出題時のまま変わらなかった）": "In PC puzzle you can now undo after \"The board did not come out empty\" and carry on from there. The count of pieces left also goes down as you place them (it used to stay at the starting number).",
 "パフェパズルで次の問題が出るまでを 0.9秒 → 0.8秒 に縮めた。「クリア！」の文字は1.2秒のままなので、次の問題が出たあと少しだけ重なって消える": "PC puzzle moves on to the next problem after 0.8s instead of 0.9s. \"Solved!\" still stays for 1.2s, so it lingers briefly over the new problem.",
+"パフェパズルとドネイトパズルのどちらで遊ぶかを選びます": "Choose PC puzzle or Donation puzzle",
 "パフェパズルに「ILSZパフェ積み」を追加。左にL・S・Z、右端に縦のIを置いた形（空き24マス）から始め、6手でパフェを作る。配られるのは、1巡目の残りのT・O・Jを順番ランダムに並べたものと、続く巡のミノ4個の計7個で、ホールドも使える": "Added ILSZ PC opener to PC puzzle. It starts from a shape with L, S and Z on the left and a vertical I on the right edge (24 empty cells), and you make a Perfect Clear in 6 pieces. You are dealt seven pieces: the T, O and J left from the first bag in random order, then the first four of the next bag. Hold is allowed.",
 "パフェパズルに「開幕パフェ積み」を追加。1巡目を積み終えた形を固定の地形として出し、残りをパフェで消してもらう。設定の「パフェ探索」にパフェパズルの項目を作り、開いたときの難しさ・開幕パフェ積みの左右反転（しない／する／ランダム）・Iミノホールド（なし／あり／ランダム。ありのときは右の壁が1列少なく4手で埋める形）を選べるようにした": "Added Opening stack to PC puzzle: the board starts in the shape left after the first bag and you clear it with a Perfect Clear. The PC finder settings now hold the PC puzzle options — which difficulty is selected on opening, whether the opening stack is mirrored (off / on / random) and whether you start holding an I (off / on / random; with it on the right wall is one column shorter and four pieces are needed).",
 "パフェパズルの「もう一度」を「前の問題」に替えて、前の問題・次の問題で行き来できるようにした（出した問題を30問ぶん控えておく。同じ問題のやり直しはリセットボタンで）。「答えを見る」を少し赤みがかった色にした。「クリア！」の文字は盤面の上に出すようにして、パフェパズルの下にできていた隙間も埋めた": "In PC puzzle, Again has been replaced by Previous, so you can move back and forth between problems (the last 30 are kept; use Reset to restart the current one). Show the answer is now a slightly red button, \"Solved!\" appears over the board instead of in the panel, and the gap under the PC puzzle button is gone.",
@@ -1368,7 +1373,7 @@ const I18N_EN = {
 "モノクローム": "Monochrome",
 "モード": "Mode",
 "モード … DPCセット・ミノ欠け・REN・デカミノ・マラソン・40LINE・せりあがり": "Mode — DPC setup, Custom bag, C4W, Big pieces, Marathon, 40 LINE and Garbage.",
-"モード … DPCセット・ミノ欠け・パフェパズル・ドネイトパズル・REN・デカミノ・マラソン・40LINE・せりあがり": "Mode — DPC setup, Custom bag, PC puzzle, Donation puzzle, C4W, Big pieces, Marathon, 40 LINE and Garbage.",
+"モード … DPCセット・ミノ欠け・パズル・REN・デカミノ・マラソン・40LINE・せりあがり": "Mode — DPC setup, Custom bag, Puzzles, C4W, Big pieces, Marathon, 40 LINE and Garbage.",
 "モードに 「40LINE」 を追加（マラソンの下）。40ライン消すまでの時間を計る": "Added 40 LINE to the modes, below Marathon, which times how long you take to clear 40 lines.",
 "モードの排他をそろえた。せりあがり・REN・デカミノ・マラソン・40LINE のどれかをONにすると、ほかは全部OFFになる。これまでは40LINEだけせりあがりを切らず、マラソンは40LINEしか切らない、とちぐはぐだった": "Tidied up how the modes exclude each other. Turning on any of Garbage, REN, Big pieces, Marathon or 40 LINE now switches all the others off. Until now 40 LINE alone left Garbage running, and Marathon only switched off 40 LINE.",
 "ライン": "Lines",
@@ -1485,6 +1490,7 @@ const I18N_EN = {
 "同じ場面を何度も練習するときは、「記録」で覚えてから「復元」で呼び戻します。": "To practise the same situation again and again, keep it with Save and bring it back with Load.",
 "同じ盤面・同じ残りミノは記憶して再探索しない。置き方の列挙結果も盤面ごとに使い回す": "The same board with the same remaining pieces is remembered and not searched again, and the list of placements is reused per board.",
 "名前（省略可）": "Name (optional)",
+"問題が作れませんでした\nもう一度押してください": "Could not build a problem.\nPress it again.",
 "問題が作れませんでした。もう一度押してください": "Could not build a problem. Press it again.",
 "問題ごとに向きを決めます": "Decided for each problem",
 "問題ごとに決めます": "Decided for each problem",
@@ -1581,6 +1587,7 @@ const I18N_EN = {
 "抜く数を選んでからランダムに決める方式に変更": "You now choose how many to remove and the pieces are drawn at random.",
 "押している間だけ、盤面のタップ・なぞりでブロックを置けます。もう一度押すと切れます": "While it is on, tapping or swiping the board places blocks. Press it again to turn it off.",
 "押すたびに、自由落下を動かす／止める（落下設定の値はそのまま）。開いた直後は止まっています": "Each tap starts or stops the piece falling on its own (the gravity value stays). It starts paused.",
+"押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます": "Opens a menu where you choose PC puzzle or Donation puzzle.",
 "掘って受けるか、相殺して返すかの練習に。秒数は0.1刻みで変えられます。": "For practising whether to dig or to offset and hit back. The time can be changed in 0.1 s steps.",
 "探索はいつも「下から (消える行数+4) 行」だけを切り出して行う。": "The search always works on just the bottom (cleared rows + 4) rows.",
 "探索中…": "Searching...",
@@ -2215,11 +2222,14 @@ if (document.readyState === 'loading') {
         onclick="openPcSteps()">手順を見る</button>
     </div>
     <div data-ui="puzzle" style="width:100%;margin-top:2px;">
-      <button class="side-btn" id="puzzleBtn" style="width:100%;"
+      <button class="side-btn" id="puzzleMenuBtn" style="width:100%;"
+        title="パフェパズルとドネイトパズルのどちらで遊ぶかを選びます"
+        onclick="togglePuzzleMenu()">パズル<span id="puzzleArrow">▼</span></button>
+      <div id="puzzleMenu" style="display:none;">
+      <button class="side-btn" id="puzzleBtn" style="width:100%;margin-top:2px;"
         title="パフェができる問題を自動で作ります。出されたミノだけを使って、盤面を空にしてください"
         onclick="togglePuzzle()">パフェパズル</button>
       <div id="puzzlePanel" style="display:none;">
-        <div id="puzzleMsg"></div>
         <div id="puzzleLevelRow"></div>
         <div class="dpc-side-row">
           <button class="side-btn" id="puzzlePrevBtn" style="flex:1;" title="1つ前に出した問題に戻ります"
@@ -2230,12 +2240,9 @@ if (document.readyState === 'loading') {
         <button class="side-btn" id="puzzleAnsBtn" style="width:100%;margin-top:2px;"
           title="最初の状態に戻して、パフェ探索の手順を出します" onclick="puzzleAnswer()">答えを見る</button>
       </div>
-    </div>
-    <div data-ui="donate" style="width:100%;margin-top:2px;">
-      <button class="side-btn" id="donateBtn" style="width:100%;"
+      <button class="side-btn" id="donateBtn" style="width:100%;margin-top:2px;"
         title="くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。打ったあと、ふさいだ穴がまた開くのがドネイトです"
         onclick="toggleDonate()">ドネイトパズル</button>
-      <div id="donateMsg"></div>
       <div id="donatePanel" style="display:none;">
         <div id="donateLevelRow"></div>
         <div class="dpc-side-row">
@@ -2246,6 +2253,7 @@ if (document.readyState === 'loading') {
         </div>
         <button class="side-btn" id="donateAnsBtn" style="width:100%;margin-top:2px;"
           title="最初の状態に戻して、見つけてある手順を出します" onclick="puzzleAnswer()">答えを見る</button>
+      </div>
       </div>
     </div>
     <button class="side-btn" id="dekaModeBtn" data-ui="deka" onclick="toggleDekaMode()" style="margin-top:2px;">デカミノ</button>
@@ -2674,7 +2682,7 @@ if (document.readyState === 'loading') {
         <li>ゴースト・軸表示・グリッド・配置編集 … 画面の見た目とボタンの配置</li>
         <li>落下設定 … 自然に落ちる速さ（0G＝落ちない、20G＝一瞬で下まで）</li>
         <li>地形編集・⇄ 反転・記録・復元 … 地形まわり</li>
-        <li>DPCセット・ミノ欠け・パフェ探索・パフェパズル・ドネイトパズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります</li>
+        <li>DPCセット・ミノ欠け・パフェ探索・パズル・デカミノ・REN・せりあがり … 練習のモード。TD対策は「せりあがり」の中にあります</li>
         <li>カンペ画像 … 参考画像や開幕テンプレートを画面に重ねて出します</li>
         <li>リセット・地形のみ・ミノ順のみ … やり直し</li>
         <li>⚙ 設定 … スキン・操作まわりの細かい設定、画面に出すボタンの選択</li>
@@ -2751,6 +2759,8 @@ if (document.readyState === 'loading') {
             <td>選んだミノを最初の1巡から抜いて、ゲームを最初から始めます</td></tr>
         <tr><th>↻</th>
             <td>前回選んだミノで、もう一度セットし直します</td></tr>
+        <tr><th>パズル</th>
+            <td>押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます</td></tr>
         <tr><th>パフェパズル</th>
             <td>パフェができる問題を自動で作ります。難しさを選べ、「前の問題」「次の問題」「答えを見る」で進めます</td></tr>
         <tr><th>ドネイトパズル</th>
@@ -2810,9 +2820,9 @@ if (document.readyState === 'loading') {
         <tr><th>パーフェクトクリアの練習</th>
             <td>パフェ探索。組めるときは「手順を見る」で置き方が出ます</td></tr>
         <tr><th>パフェの手順を自分で考えたい</th>
-            <td>パフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます</td></tr>
+            <td>「パズル」のパフェパズル。パフェができる問題を自動で作ります。やさしい（2〜4段・3手）／ふつう（4段・4手）／むずかしい（4段・6手）／開幕パフェ積み（1巡目を積み終えた形）／ILSZパフェ積み（L・S・Z・Iを積んだ形）から選べ、できなければ「答えを見る」で手順が出ます</td></tr>
         <tr><th>ドネイトを練習したい</th>
-            <td>ドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます</td></tr>
+            <td>「パズル」のドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます</td></tr>
         <tr><th>相手の攻撃を受ける練習</th>
             <td>せりあがり。間隔と穴の出かたを決められます。TD中空け対策 は相手の TST → TSD → REN を再現します</td></tr>
         <tr><th>決まったミノから始めたい</th>
@@ -2850,6 +2860,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.23.0 / 2.22.0</span><span class="vl-date">2026-12-20</span></div><ul><li>「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）</li><li>パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.22.0 / 2.21.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.21.0 / 2.20.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）</li><li>パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）</li><li>2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.20.0 / 2.19.0</span><span class="vl-date">2026-11-28</span></div><ul><li>ドネイトパズルに「ライン消去なし」を追加。ONにすると、答えの手順で準備のミノがラインを消さない問題だけが出る（Tスピンで2ライン以上・ドネイトの条件はこれまでどおり）。難しさの下のボタンで切り替え、設定は保存される</li><li>切り替えると、先に作ってあった問題は捨てて、新しい設定で作り直す。自分で準備中にラインを消しても失敗にはならず、TSD以上を打てばクリア。OFFのときはこれまでと同じ</li></ul></div>
@@ -5173,14 +5184,31 @@ function puzzleJudge(){
 
 // 盤面の上に文字を出す。ふだんのライン消去の文字と同じ場所・同じ出かた
 let puzzleMsgTimer=null;
-function puzzleFieldMsg(text,color){
-  const el=document.getElementById('puzzleField');
-  if(!el) return;
-  el.textContent=T(text);
-  el.style.color=color;
-  el.style.opacity='1';
-  if(puzzleMsgTimer) clearTimeout(puzzleMsgTimer);
-  puzzleMsgTimer=setTimeout(()=>{el.style.opacity='0';},1200);
+// small は「クリア！」より小さく出す。ms は出しておく時間で、0 なら消すまで出し続ける
+function puzzleFieldMsg(text, color, small, ms) {
+  const el = document.getElementById('puzzleField');
+  if (!el) return;
+  el.textContent = T(text);
+  el.classList.toggle('small', !!small);
+  el.style.color = color;
+  el.style.opacity = '1';
+  if (puzzleMsgTimer) clearTimeout(puzzleMsgTimer);
+  puzzleMsgTimer = ms === 0 ? null : setTimeout(() => { el.style.opacity = '0'; }, ms || 1200);
+}
+// 小さいほうの文字（失敗・作成中など）が出ていれば消す。「クリア！」は自分で消えるので触らない
+function puzzleFieldHide() {
+  const el = document.getElementById('puzzleField');
+  if (!el || !el.classList.contains('small')) return;
+  if (puzzleMsgTimer) { clearTimeout(puzzleMsgTimer); puzzleMsgTimer = null; }
+  el.style.opacity = '0';
+}
+
+// パズルのお知らせ（作成中・失敗・作れなかった）。「クリア！」と同じく盤面の上に重ねて出す
+function puzzleNotice(kind, failText) {
+  if (kind === 'wait')      puzzleFieldMsg('問題を作っています…', '#d1d5db', true, 0);
+  else if (kind === 'fail') puzzleFieldMsg(failText, '#f87171', true, 2500);
+  else if (kind === 'none') puzzleFieldMsg('問題が作れませんでした\nもう一度押してください', '#f87171', true, 4000);
+  else puzzleFieldHide();
 }
 
 // 画面の表示を、いまの状態に合わせる
@@ -5194,19 +5222,14 @@ function puzzleHud(kind){
   }
   const panel=document.getElementById('puzzlePanel');
   if(panel) panel.style.display = pcOn?'':'none';
-  const msg=document.getElementById('puzzleMsg');
-  if(msg){
-    if(kind==='clear'){ msg.textContent=''; }   // クリアの文字は盤面のほうに出す
-    else if(kind==='fail'){ msg.textContent='空になりませんでした'; msg.style.color='#f87171'; }
-    else if(kind==='none'){ msg.textContent='問題が作れませんでした。もう一度押してください'; msg.style.color='#f87171'; }
-    else { msg.textContent=''; }   // 打っている間は何も出さない
-  }
   // パズル中は使えないボタンを薄くして、押せないことが分かるようにする
   document.querySelectorAll('.no-puzzle').forEach(b=>{ b.disabled=puzzleMode; b.style.opacity=puzzleMode?'0.35':''; });
   const prev=document.getElementById('puzzlePrevBtn');
   if(prev){ const ok=puzzleAt>0; prev.style.opacity=ok?'':'0.45'; prev.disabled=!ok; }
   renderPuzzleLevels();
   donateHud(puzzleKind==='donate'?kind:undefined);
+  if (puzzleKind === 'pc') puzzleNotice(kind, '空になりませんでした');
+  puzzleMenuStyle();
 }
 
 // 「2〜4」「4」のような段数の表記
@@ -5236,6 +5259,37 @@ function setPuzzleLevel(id){
 }
 
 // モードの出入り
+// 「パズル」ボタン。押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べる
+function puzzleMenuOpen() {
+  const box = document.getElementById('puzzleMenu');
+  return !!box && box.style.display === 'block';
+}
+function setPuzzleMenuOpen(open) {
+  const box = document.getElementById('puzzleMenu');
+  if (!box) return;
+  box.style.display = open ? 'block' : 'none';
+  const arrow = document.getElementById('puzzleArrow');
+  if (arrow) arrow.textContent = open ? '▲' : '▼';
+  puzzleMenuStyle();
+}
+// 遊んでいる間は緑。畳んでいてもパズル中だと分かるようにする
+function puzzleMenuStyle() {
+  const b = document.getElementById('puzzleMenuBtn');
+  if (!b) return;
+  b.style.background  = puzzleMode ? '#16a34a' : (puzzleMenuOpen() ? '#374151' : '');
+  b.style.borderColor = puzzleMode ? '#22c55e' : '';
+  b.style.color       = puzzleMode ? '#fff' : '';
+}
+function togglePuzzleMenu() {
+  const open = !puzzleMenuOpen();
+  if (open) closeDigPanel();
+  setPuzzleMenuOpen(open);
+  // 列の下のほうに出るので、画面の外なら見えるところまで送る
+  const box = document.getElementById('puzzleMenu');
+  if (open && box.scrollIntoView) box.scrollIntoView({ block:'nearest' });
+}
+// 他のモードを触ったら畳む
+function closePuzzleMenu() { setPuzzleMenuOpen(false); }
 // ドネイトパズルの出入り。パフェパズルと同じ作法
 function toggleDonate(){
   closeDigPanel();
@@ -5246,6 +5300,7 @@ function toggleDonate(){
   if(digMode) toggleDigMode();
   puzzleKind='donate'; puzzleLog=[]; puzzleAt=-1;
   puzzleMode=true;
+  setPuzzleMenuOpen(true);   // ほかのモードを終わらせたときに畳まれるので、開き直す
   if(!donateNext()){ puzzleMode=false; puzzleHud(); donateHud('none'); return; }
   // 難しさや「次の問題」は列の下のほうに出る。画面の外なら見えるところまで送る
   const dp=document.getElementById('donatePanel');
@@ -5268,7 +5323,8 @@ function togglePuzzle(){
   if(digMode) toggleDigMode();
   stopDonate(); puzzleKind='pc'; puzzleLog=[]; puzzleAt=-1;
   puzzleMode=true;
-  if(!nextPuzzle()){ puzzleMode=false; puzzleHud(); return; }
+  setPuzzleMenuOpen(true);   // ほかのモードを終わらせたときに畳まれるので、開き直す
+  if(!nextPuzzle()){ puzzleMode=false; puzzleHud('none'); return; }
   // 難しさや「次の問題」は列の下のほうに出る。画面の外なら見えるところまで送る
   const pp=document.getElementById('puzzlePanel');
   if(pp && pp.scrollIntoView) pp.scrollIntoView({block:'nearest'});
@@ -5701,14 +5757,7 @@ function donateHud(kind) {
   donateBtnStyle(on);
   const panel = document.getElementById('donatePanel');
   if (panel) panel.style.display = on ? '' : 'none';
-  const msg = document.getElementById('donateMsg');
-  if (msg) {
-    msg.textContent = '';
-    msg.style.color = '#f87171';
-    if (kind === 'wait') { msg.textContent = T('問題を作っています…'); msg.style.color = '#9ca3af'; }
-    else if (kind === 'fail') msg.textContent = T('Tスピンダブルを決められませんでした');
-    else if (kind === 'none') msg.textContent = T('問題が作れませんでした。もう一度押してください');
-  }
+  puzzleNotice(kind, 'Tスピンダブルを\n決められませんでした');
   const prev = document.getElementById('donatePrevBtn');
   if (prev) { const ok = puzzleAt > 0; prev.style.opacity = ok ? '' : '0.45'; prev.disabled = !ok; }
   renderDonateLevels();
@@ -7140,7 +7189,7 @@ function digPanelOpen(){
   const box=document.getElementById('digPanel');
   return !!box && box.style.display === 'block';
 }
-function toggleDigPanel(){ setDigPanelOpen(!digPanelOpen()); }
+function toggleDigPanel() { if (!digPanelOpen()) closePuzzleMenu(); setDigPanelOpen(!digPanelOpen()); }
 
 // ===== ライン設定（複数段せりあがり） =====
 // 1回のせりあがりで何段上げるかを、段数ごとの割合（合計100％）で決める。
@@ -7878,7 +7927,7 @@ function restoreRenWalls(){
   for(let r=REN_WALL_TOP;r<TROW;r++) for(const c of REN_WALL_COLS) board[r][c]=GARBAGE_COLOR;
 }
 function toggleDekaMode(){
-  closeDigPanel();
+  closeDigPanel(); closePuzzleMenu();
   if(puzzleMode) stopPuzzle();   // パフェパズルとは同時に使えない
   dekaMode=!dekaMode;
   const btn=document.getElementById('dekaModeBtn');
@@ -7898,7 +7947,7 @@ function toggleDekaMode(){
   spawn(); draw();
 }
 function toggleRenMode(){
-  closeDigPanel();
+  closeDigPanel(); closePuzzleMenu();
   if(puzzleMode) stopPuzzle();   // パフェパズルとは同時に使えない
   renMode=!renMode;
   const btn=document.getElementById('renModeBtn');
@@ -9934,8 +9983,7 @@ const UI_ITEMS = [
   { id:'dpc',         label:'DPCセット' },
   { id:'miss',        label:'ミノ欠け' },
   { id:'pcSearch',    label:'パフェ探索' },
-  { id:'puzzle',      label:'パフェパズル' },
-  { id:'donate',      label:'ドネイトパズル' },
+  { id:'puzzle',      label:'パズル（パフェ・ドネイト）' },
   { id:'deka',        label:'デカミノ' },
   { id:'ren',         label:'REN' },
   { id:'dig',         label:'せりあがり' },
@@ -10037,7 +10085,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.23.0';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;
