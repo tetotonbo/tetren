@@ -1207,6 +1207,7 @@ const I18N_EN = {
 "テト練（スマホ版）": "Tetren (mobile)",
 "テンプレ": "Template",
 "テンプレートに「◀ 前の巡」「次の巡 ▶」を追加し、1巡目と2巡目を行き来できるようにした": "Added ◀ Previous bag and Next bag ▶ to templates, so you can move between the first and second bags.",
+"テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした": "When a template is showing its second bag, clearing the board (Reset, Board only and so on) now returns it to the first bag.",
 "テンプレートの反転を別の窓にも出す": "Show the mirrored template in a second window",
 "テンプレートの窓から 並び と 削除 のボタンを外し、絵に場所を回した。複数パターンの並べ方（横／縦）は、絵が大きくなるほうを窓ごとに自動で選ぶ。削除はカンペ画像のテンプレート一覧から、名前の右の × を2回押して行う。あわせて余白とボタンを詰め、マスの既定を 20 → 24px にして、窓に占める絵の割合を広げた（5段の形で 52% → 60%）。◀ 前の巡・次の巡 ▶ は色を落として控えめにした": "Removed the Layout and Delete buttons from the template window and gave the space to the picture. Multi-pattern templates now lay themselves out side by side or stacked, whichever makes the picture bigger, per window. Deleting is done from the template list in the reference image dialog: press the × next to the name twice. Padding and buttons were tightened and the default cell went from 20 to 24px, so the picture takes up more of the window (52% to 60% for a five-row shape). The bag arrows are toned down.",
 "テンプレートの窓に 組める確率 を追加。「ゲーム開始から、その形を組み切れる確率」を出す。見えるのは 操作中＋NEXT5個 の6個までで、その先は見えない前提。「そのまま」は登録した地形だけ、「左右反転込み」は左右反転した形も候補に残したまま数えたもの。計算はWeb Workerに投げるので、出ているあいだも操作できる": "Added a build chance to the template window: the probability of finishing that shape from the start of a game, assuming you only ever see 6 pieces (the one in play plus 5 NEXT). As saved counts the registered shape alone; With mirror keeps the left-right mirrored shape alive as a second candidate. The calculation runs in a Web Worker, so you can keep playing while it works.",
@@ -2860,6 +2861,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.24.0 / 2.23.0</span><span class="vl-date">2026-12-20</span></div><ul><li>テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.23.0 / 2.22.0</span><span class="vl-date">2026-12-20</span></div><ul><li>「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）</li><li>パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.22.0 / 2.21.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.21.0 / 2.20.0</span><span class="vl-date">2026-12-20</span></div><ul><li>はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）</li><li>パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）</li><li>2巡目の絵で灰色にするのは、1巡目と同じミノが残っているマスだけにした</li></ul></div>
@@ -6809,11 +6811,33 @@ function tplWatch() {
   tplSig = s;
   tplRefresh();
 }
+let tplHadBlocks = false;   // 前に見たとき、盤面にブロックがあったか
+// 1巡目の表示に戻す。地形を消したときに呼ぶ
+function tplGoHome() {
+  if (!document.getElementById('tplWin') || !tplCur) return;
+  tplManual = false;
+  const was = tplCur;
+  if (tplHist.length) tplCur = tplHist[0].t;
+  for (let i = 0; i < 8; i++) {          // 履歴が無くても、親をたどって最初の巡まで戻る
+    const up = tplAll().find(t => t.id === tplParentId());
+    if (!up) break;
+    tplCur = up;
+  }
+  tplHist = []; tplFwdIdx = 0;
+  if (tplCur === was) return;            // もともと1巡目
+  tplBase = null;
+  tplAfterChange();
+}
 function tplRefresh() {
   if (!document.getElementById('tplWin') || !tplCur) return;
   // 1巡目を置き終えたら、自動で2巡目に進む
-  // 地形が空になったら「自分で動かした」状態は解除して、また自動で進むようにする
-  if (board.every(row => row.every(col => !col))) tplManual = false;
+  // 地形が空になったら「自分で動かした」状態は解除して、また自動で進むようにする。
+  // ブロックがある状態から空になったときは、1巡目に戻す
+  // （空の盤面で「次の巡」を押して眺めているだけのときは戻さない）
+  const empty = board.every(row => row.every(col => !col));
+  if (empty) tplManual = false;
+  if (empty && tplHadBlocks) tplGoHome();
+  tplHadBlocks = !empty;
   const hit = tplManual ? null : tplNextHit();
   if (hit) {
     // 反転のほうを組んだのなら、続きも反転で見たいはずなので別画面を出す
@@ -7604,6 +7628,7 @@ function resetTerrainOnly(){
   ren=0;
   resetLock();
   draw();
+  tplGoHome();  // 2巡目を出していたら、1巡目に戻す
   tplWatch();   // 地形が変わったので、テンプレートの判定をやり直す
 }
 // ミノの順番とHOLDだけ引き直す。盤面・スコアはそのまま
@@ -9044,6 +9069,7 @@ function startGame(){
   const cm=document.getElementById('clearMsg'); if(cm) cm.style.opacity='0';
   if(renMode) setupRenTerrain();
   updUI(); fillQ(); spawn(); draw();
+  tplGoHome();  // 2巡目を出していたら、1巡目に戻す
   tplWatch();   // 地形もツモも変わったので、テンプレートの判定をやり直す
   rafId=requestAnimationFrame(loop);
 }
@@ -10085,7 +10111,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.23.0';
+const APP_VERSION = '2.24.0';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;
