@@ -103,6 +103,14 @@ canvas { display:block; }
 .stat-col { flex:1; padding:2px 4px; display:flex; align-items:baseline; justify-content:center; gap:6px; }
 .stat-lbl { font-size:9px; color:#9ca3af; letter-spacing:1px; text-transform:uppercase; }
 .stat-val { font-size:13px; font-weight:bold; color:#fff; line-height:1.2; }
+/* 攻撃のほうが文字が多いので広めに取る。3桁になっても折り返さない */
+.stat-col + .stat-col { border-left:1px solid #374151; flex:1.5; gap:4px; white-space:nowrap; }
+/* 直前の1手で送ったぶん。出たり消えたりで合計の位置がずれないよう、幅は取っておく */
+#atkLastEl { min-width:22px; text-align:left; font-size:10px; font-weight:bold; color:#4ade80; }
+#atkLastEl.zero { color:#6b7280; }
+.atk-msg { margin-top:2px; font-size:14px; font-weight:bold; color:#4ade80; text-shadow:0 1px 6px rgba(0,0,0,0.9); }
+.atk-msg.zero { color:#9ca3af; font-size:11px; }
+.atk-sub { font-size:9px; color:#d1d5db; }
 .ctrl-pad { display:flex; flex-direction:column; gap:4px; flex-shrink:0; }
 /* 横持ち用。盤面の左右に置く操作ボタンの列。親指が来る画面の下端へ寄せる。
    下に積んだままだと縦が足りず、ボタンがまるごと画面の外へ出てしまう */
@@ -1619,6 +1627,9 @@ const I18N_EN = {
 "操作中のミノが盤面の上に見切れて1マスしか見えていない場合も位置を特定できるようにした": "The active piece can now be located even when only one cell of it is visible above the board.",
 "操作中のミノが盤面の上に見切れていても検出できるようにした（見えている2マス以上が一致すれば確定）": "The active piece is detected even when it is cut off at the top of the board (two or more matching visible cells are enough).",
 "操作中のミノの位置が特定できなかったとき、盤面に見えている部分が設置済みブロックとして残ってしまうのを修正。ゴーストと同じ色で宙に浮いているかたまりを探して地形から取り除くようにした（地形のオーバーハングと区別するため、かたまり全体がどこにも乗っていないことを条件にしている）": "Fixed the visible part of the active piece being left as placed blocks when its position could not be worked out. A floating block in the ghost colour is now removed from the board, on condition that the whole block rests on nothing, to tell it apart from an overhang.",
+"攻撃": "Attack",
+"攻撃の計算を実際のぷよテト2に合わせた。RENの加算が1REN早かった、パフェは10で固定なのに消したぶんも足していた、B2B中のTスピンミニに+1が付いていなかった、の3つを直した。「相殺」「パフェ探索の火力」「TD中空け対策」で使う数字も同じ計算にそろう": "Attack is now counted as in the real Puyo Puyo Tetris 2. Three things were wrong: the REN bonus came one step early, a perfect clear added the cleared lines on top of its fixed 10, and a Mini T-Spin during B2B was missing its +1. Offset, the attack shown in the PC finder and the TD counter practice now use the same numbers.",
+"攻撃（送ったライン数）": "Attack (lines sent)",
 "数も種類もおまかせで引き直します（前回は {0}）": "Draws a new count and new pieces (last time: {0})",
 "新しい問題を作ります": "Builds a new problem",
 "日本語に切り替える": "Switch to Japanese",
@@ -1656,6 +1667,7 @@ const I18N_EN = {
 "残り{0}手": "{0} left",
 "段": " rows",
 "決まったミノから始めたい": "Start from a particular piece",
+"消したときの「TETRIS」「REN」などの文字が、低い画面では下にはみ出して見えなかったのを直した。入りきらないときはHOLDの左に出る（PC版）": "Clear messages such as TETRIS and REN used to fall off the bottom of a short window. When they do not fit, they now appear to the left of HOLD (desktop).",
 "消したライン数": "Lines cleared",
 "渡されたミノを全部使わないと解けない問題を出します。たまに中盤テンプレの形も出ます": "Every problem needs all the pieces you are given. Midgame setups appear now and then.",
 "準備のミノ{0}個のあと、Tスピンダブルを打つ問題を出します": "Deals {0} setup pieces, then a T-spin double.",
@@ -1692,8 +1704,10 @@ const I18N_EN = {
 "盤面が空です。地形を作ってから押してください": "The board is empty. Build something first.",
 "盤面だけでなく NEXT/HOLD と 左メニュー の大きさも 50〜200％ で調整できるようにした": "NEXT/HOLD and the left menus can now be scaled between 50% and 200% as well as the board.",
 "盤面と、その上の LINE（消したライン数）": "The board, with LINE (lines cleared) above it.",
+"盤面と、その上の LINE（消したライン数）と 攻撃（相手に送ったライン数）": "The board, with LINE (lines cleared) and Attack (lines sent to the opponent) above it.",
 "盤面のブロックだけ消します。ミノの順番・HOLD・スコアはそのまま": "Erases only the blocks. The piece order, Hold and score stay as they are",
 "盤面のマス目の線を表示する": "Show the grid lines on the board",
+"盤面の上の「LINE」の隣に「攻撃」を追加。ぷよテトの対戦（テトリス同士）なら相手に何ライン送れたかを、合計と直前の1手で出す。消したときの文字の下には、B2BやRENがいくつ足されたかも出る。せりあがりを相殺したぶんは数えない。設定の「表示」で隠せる（コメントでいただいたご要望です）": "Added Attack next to LINE above the board. It shows how many lines you would have sent in a Puyo Puyo Tetris match (Tetris vs Tetris), as a total and for your last clear. The bonus from B2B and REN is shown under the clear message. Lines used to offset rising garbage are not counted. You can hide it under Display in the settings. (Requested in a comment.)",
 "盤面の下 … ミノを捨てる・戻す・リセット・地形のみ・ミノ順のみ。「ボタン操作 ▼」で画面上の操作ボタンが出ます": "Below the board — Discard piece, Undo, Reset, Board only, Piece order only. On-screen buttons ▼ brings up the control pad.",
 "盤面の下 … 操作ボタンと、ミノ捨てる・戻す": "Below the board — the control pad, plus Discard piece and Undo.",
 "盤面の下のボタンで操作します。← → で左右、↺ ↻ と 180° で回転、HOLD はミノを預ける・取り出す、DROP は一気に落として置く、です。": "Use the buttons below the board: ← → to move, ↺ ↻ and 180° to rotate, HOLD to store a piece or take it back, DROP to drop and lock at once.",
@@ -1714,6 +1728,7 @@ const I18N_EN = {
 "盤面下の予告に、せりあがりまでの残り秒数を「次」と「溜まり」の間に出すようにした（TD中空け対策・時間経過タイプの両方）": "The warning below the board now shows the seconds until the next rise, between Next and Pending (for both TD defense and the over-time type).",
 "目標：\nTスピン{0}回": "Goal:\n{0} T-spins",
 "目標：\nTスピンダブル": "Goal:\nT-spin double",
+"相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません": "Total lines sent to the opponent. The small number on the right is from your last clear. Counted as in Tetris vs Tetris in Puyo Puyo Tetris 2; lines used to offset rising garbage are not included.",
 "相手のTST→TSD→RENを再現して、受け方を練習します": "Reproduces an opponent's TST → TSD → REN so you can practise taking it",
 "相手の攻撃を受ける練習": "Practise taking attacks",
 "相殺": "Offset",
@@ -2344,11 +2359,17 @@ if (document.readyState === 'loading') {
 
   <!-- 中央: ボード + コントロール + オプション -->
   <div id="center-col">
-    <!-- 消したライン数だけを出す。盤面を広く使いたいので一段薄くしてある -->
+    <!-- 消したライン数と、送った攻撃のライン数を出す。盤面を広く使いたいので一段薄くしてある -->
     <div id="stats-bar">
       <div class="stat-col">
         <span class="stat-lbl">LINE</span>
         <span class="stat-val" id="linesEl">0</span>
+      </div>
+      <!-- 相手に送った攻撃ライン数。右の小さい数字は直前の1手 -->
+      <div class="stat-col" data-ui="attack" title="相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません">
+        <span class="stat-lbl">攻撃</span>
+        <span class="stat-val" id="atkEl">0</span>
+        <span id="atkLastEl"></span>
       </div>
     </div>
 
@@ -2689,7 +2710,7 @@ if (document.readyState === 'loading') {
     <div class="cfg-pane" id="helpPaneMap">
       <div class="hp-h">真ん中と右</div>
       <ul class="hp-list">
-        <li>盤面と、その上の LINE（消したライン数）</li>
+        <li>盤面と、その上の LINE（消したライン数）と 攻撃（相手に送ったライン数）</li>
         <li>NEXT … 次に来るミノ。2回タップで変えられます</li>
         <li>盤面の下 … 操作ボタンと、ミノ捨てる・戻す</li>
       </ul>
@@ -2712,6 +2733,8 @@ if (document.readyState === 'loading') {
             <td>地形編集がONのあいだは、タップ・なぞりでブロックを置けます</td></tr>
         <tr><th>LINE</th>
             <td>消したライン数</td></tr>
+        <tr><th>攻撃</th>
+            <td>相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません</td></tr>
         <tr><th>NEXT</th>
             <td>2回タップでそのミノを変更できます</td></tr>
       </table>
@@ -2877,6 +2900,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.26.0 / 2.25.0</span><span class="vl-date">2026-12-20</span></div><ul><li>盤面の上の「LINE」の隣に「攻撃」を追加。ぷよテトの対戦（テトリス同士）なら相手に何ライン送れたかを、合計と直前の1手で出す。消したときの文字の下には、B2BやRENがいくつ足されたかも出る。せりあがりを相殺したぶんは数えない。設定の「表示」で隠せる（コメントでいただいたご要望です）</li><li>攻撃の計算を実際のぷよテト2に合わせた。RENの加算が1REN早かった、パフェは10で固定なのに消したぶんも足していた、B2B中のTスピンミニに+1が付いていなかった、の3つを直した。「相殺」「パフェ探索の火力」「TD中空け対策」で使う数字も同じ計算にそろう</li><li>消したときの「TETRIS」「REN」などの文字が、低い画面では下にはみ出して見えなかったのを直した。入りきらないときはHOLDの左に出る（PC版）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.1 / 2.24.1</span><span class="vl-date">2026-12-20</span></div><ul><li>パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.0 / 2.24.0</span><span class="vl-date">2026-12-20</span></div><ul><li>ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした</li><li>「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.24.0 / 2.23.0</span><span class="vl-date">2026-12-20</span></div><ul><li>テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした</li></ul></div>
@@ -4457,7 +4481,7 @@ function pcTSpin(f, type, st, r, c, spin, kick4) {
   return (frontFilled === 2 || kick4) ? 'full' : 'mini';
 }
 
-// 手順ぜんぶで相手に送れる火力。ゲーム中の attackPower() と同じ表を使い、
+// 手順ぜんぶで相手に送れる火力。ゲーム中と同じ atkParts() を使い、
 // RENとB2Bは手順の中で積み上げて数える。
 // パフェを決める最後の1手を数えるかは設定で選べる（既定は数えない。そこで試合が終わるため）。
 // パフェの10段ボーナスはどちらでも入れない。
@@ -4468,15 +4492,8 @@ function pcAttack(path) {
     const m = path[i];
     if (!m.clears) { ren = -1; continue; }   // 消さない手でRENは途切れる
     ren++;
-    const hard = (m.clears === 4 || m.tspin === 'full');   // B2Bが続く消し方
-    let a;
-    if (m.tspin === 'mini')      a = 0;
-    else if (m.tspin === 'full') a = ATK_TSPIN[m.clears] ?? 0;
-    else                         a = ATK_LINE[m.clears] ?? 0;
-    if (b2b && hard) a += 1;
-    a += ATK_REN[Math.min(ren, 11)];
-    total += a;
-    b2b = hard;
+    total += atkParts(m.clears, m.tspin, b2b, ren, false).total;
+    b2b = m.clears === 4 || !!m.tspin;   // B2Bが続く消し方
   }
   return total;
 }
@@ -5162,6 +5179,7 @@ function puzzleApply(p){
   bag=[]; nextQ=p.give.map(t=>({type:t,newBag:false,idx:0}));
   holdType=p.hold||null; canHold=true;
   undoStack=[]; ren=0; b2b=false; lastGarbageCol=null;
+  atkReset();
   gameOver=false; puzzleOver=false;
   resetLock(); spawn();
   // やり直しと答え合わせのために、出したときの形を控えておく
@@ -5179,6 +5197,7 @@ function puzzleRestore(){
   nextQ=puzzleStart.queue.map(t=>({type:t,newBag:false,idx:0}));
   holdType=puzzleStart.hold||null; canHold=true;
   undoStack=[]; ren=0; b2b=false;
+  atkReset();
   gameOver=false; puzzleOver=false;
   resetLock(); cur=mkPiece(puzzleStart.cur); fitSpawn();
   puzzleResume(); updUI(); draw(); puzzleHud();
@@ -7813,25 +7832,62 @@ function flushPendingDig(){
 }
 // 攻撃したぶんだけ溜まりを減らす（相殺）。0以下になればせりあがらない
 function offsetPendingDig(atk){
-  if(!atk || !pendingDigRows) return;
-  pendingDigRows=Math.max(0, pendingDigRows-atk);
+  if(!atk || !pendingDigRows) return 0;
+  const cut=Math.min(atk, pendingDigRows);
+  pendingDigRows-=cut;
   updateDigCounter(); drawDigPreview();
+  return cut;   // 相殺に使ったライン数
 }
-// ===== 火力（相殺に使う攻撃ライン数）=====
+// ===== 火力（相手に送る攻撃ライン数）=====
+// ぷよぷよテトリス2の、テトリス同士の対戦の値。表示・相殺・パフェ探索のどれもここを使う。
+//   通常消し : 1→0 / 2→1 / 3→2 / 4(テトリス)→4
+//   Tスピン  : シングル→2 / ダブル→4 / トリプル→6。ミニは通常消しと同じ
+//   B2B      : テトリス・Tスピン（ミニもふくむ）を続けたとき +1
+//   REN      : 1→0 / 2〜3→1 / 4〜5→2 / 6〜7→3 / 8〜12→4 / 13以降→5
+//   パフェ   : 10で固定（消したライン・B2B・RENは足さない）
 const ATK_LINE  = [0, 0, 1, 2, 4];          // 消したライン数で引く
 const ATK_TSPIN = [0, 2, 4, 6];             // Tスピンの消しライン数で引く（1〜3）
-const ATK_REN   = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5];  // REN数で引く（11以降は5）
+const ATK_REN   = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4, 4, 5];  // 画面に出るREN数で引く（13以降は5）
 const ATK_PERFECT = 10;
-function attackPower(cleared, tSpin, wasB2B, isPerfect){
-  if(!cleared) return 0;
-  let a;
-  if(tSpin === 'mini')      a = 0;
-  else if(tSpin === 'full') a = ATK_TSPIN[cleared] ?? 0;
-  else                      a = ATK_LINE[cleared] ?? 0;
-  if(wasB2B && (cleared === 4 || tSpin === 'full')) a += 1;   // B2B
-  a += ATK_REN[Math.min(ren, 11)];                            // REN（renはここでは加算済み）
-  if(isPerfect) a += ATK_PERFECT;                             // パーフェクトクリア
-  return a;
+// 1手ぶんの内訳。renNo は画面に出るREN数（最初の消しが0、続けて消すと1）
+function atkParts(cleared, tSpin, wasB2B, renNo, isPerfect) {
+  const p = { base: 0, b2b: 0, ren: 0, perfect: !!isPerfect, total: 0 };
+  if (!cleared) return p;
+  if (isPerfect) { p.base = p.total = ATK_PERFECT; return p; }
+  p.base = (tSpin === 'full' ? ATK_TSPIN[cleared] : ATK_LINE[cleared]) ?? 0;
+  if (wasB2B && (cleared === 4 || tSpin)) p.b2b = 1;
+  p.ren = ATK_REN[Math.max(0, Math.min(renNo, ATK_REN.length - 1))];
+  p.total = p.base + p.b2b + p.ren;
+  return p;
+}
+
+// ===== 攻撃の表示 =====
+// 盤面の上の「攻撃」に、相手に送ったライン数の合計と直前の1手を出す。
+// せりあがりを相殺したぶんは、実際のぷよテトと同じで相手には届かないので数えない。
+let atkTotal = 0;      // 送ったライン数の合計
+let atkLast  = null;   // 直前に消した手で送ったライン数（まだ無ければ null）
+function atkReset() { atkTotal = 0; atkLast = null; updAtk(); }
+function updAtk() {
+  document.getElementById('atkEl').textContent = atkTotal;
+  const el = document.getElementById('atkLastEl');
+  el.textContent = atkLast === null ? '' : '+' + atkLast;
+  el.classList.toggle('zero', !atkLast);
+}
+// 消した手のあとに呼ぶ。cut=相殺に使われたライン数
+function atkSend(p, cut) {
+  const sent = p.total - cut;
+  atkLast = sent;
+  atkTotal += sent;
+  updAtk();
+  if (isUiHidden('attack')) return;
+  // 消したときの文字（TETRIS など）の下に、送った数と内訳を足す
+  const parts = [p.perfect ? T('パフェ') + ' ' + p.base : String(p.base)];
+  if (p.b2b) parts.push('B2B ' + p.b2b);
+  if (p.ren) parts.push('REN ' + p.ren);
+  let html = '<div class="atk-msg' + (sent ? '' : ' zero') + '">' + T('攻撃') + ' +' + sent + '</div>';
+  if (parts.length > 1 || p.perfect) html += '<div class="atk-sub">' + parts.join(' + ') + '</div>';
+  if (cut) html += '<div class="atk-sub">' + T('相殺') + ' ' + cut + '</div>';
+  document.getElementById('clearMsg').insertAdjacentHTML('beforeend', html);
 }
 
 // ===== TD中空け対策 =====
@@ -7964,6 +8020,7 @@ function tdOffset(atk) {
   }
   pendingDigRows = tdTotal();
   updateDigCounter(); drawDigPreview();
+  return atk - left;   // 相殺に使ったライン数
 }
 // 溜まっているぶんを上げる。
 // 一度に複数段あがるときは70％で穴が続き、次のせりあがりの1段目は10％（＝ランダム）
@@ -8177,7 +8234,7 @@ function mirrorTerrain(){
 
 // ===== スナップショット =====
 function saveSnapshot(){
-  undoStack.push({board:board.map(r=>[...r]),cur:{...cur},holdType,canHold,bag:[...bag],nextQ:[...nextQ],score,level,lines,b2b,ren,dropInterval,digCount});
+  undoStack.push({board:board.map(r=>[...r]),cur:{...cur},holdType,canHold,bag:[...bag],nextQ:[...nextQ],score,level,lines,b2b,ren,dropInterval,digCount,atkTotal,atkLast});
   if(undoStack.length>UNDO_MAX) undoStack.shift();
 }
 
@@ -8199,6 +8256,7 @@ function undo(){
   board=s.board; cur=mkPiece(s.cur.type); fitSpawn(); holdType=s.holdType; canHold=s.canHold;
   bag=s.bag; nextQ=s.nextQ; score=s.score; level=s.level; lines=s.lines;
   b2b=s.b2b; ren=s.ren; dropInterval=s.dropInterval; digCount=s.digCount; lastDrop=0;
+  atkTotal=s.atkTotal; atkLast=s.atkLast; updAtk();
   updUI(); updateDigCounter(); draw();
 }
 
@@ -8230,6 +8288,9 @@ function lock(){
   if(cleared>0){ren++;}else{ren=0;}
   const wasB2B=b2b;          // 相殺の計算に使う（addScoreで更新される前の値）
   addScore(cleared,tSpin,isPerfect);
+  // 攻撃。renは加算済みなので、画面に出るREN数は1少ない
+  const atk=atkParts(cleared,tSpin,wasB2B,ren-1,isPerfect);
+  let atkCut=0;              // このうち相殺に使われたぶん
   // せりあがり（ミノごと）。TD中空け対策の最中は止めておく
   if(digMode && digTriggerType==='mino' && !tdActive){
     digCount++; updateDigCounter();
@@ -8237,7 +8298,7 @@ function lock(){
   }
   // TD中空け対策は、設定にかかわらず「相殺あり・ミノ設置直後にせりあがり」で動かす
   if(tdRun || tdQueue.length || tdFinishing){
-    tdOffset(attackPower(cleared,tSpin,wasB2B,isPerfect));
+    atkCut+=tdOffset(atk.total);
     // 「ライン消去中はせりあがりしない」だけは設定どおりに効かせる
     if(!(opts.digHoldOnClear && cleared > 0)) tdFlush();
     // RENを出し切ったあと、この1手で生き残っていればクリア
@@ -8245,11 +8306,12 @@ function lock(){
   }
   // せりあがり（時間経過）: 置いた攻撃で相殺してから、残りを上げる。TD中空け対策の最中は止めておく
   if(digMode && digTriggerType==='time' && !tdActive){
-    if(opts.digOffset) offsetPendingDig(attackPower(cleared,tSpin,wasB2B,isPerfect));
+    if(opts.digOffset) atkCut+=offsetPendingDig(atk.total);
     // 「ライン消去中はせりあがりしない」: 消したときは次に置くまで持ち越す
     const holdByClear = opts.digHoldOnClear && cleared > 0;
     if(opts.digOnLock && !holdByClear) flushPendingDig();
   }
+  if(cleared) atkSend(atk, atkCut);
   if(pcPlaced) pcFollowLock(pcPlaced, pcPlacedType);
   // パフェパズル: 盤面が空になったら正解。決着したら次のミノは出さない
   if(puzzleMode && puzzleJudge()){ draw(); return; }
@@ -9492,6 +9554,7 @@ function startGame(){
   if(clearMsgTimer){clearTimeout(clearMsgTimer);clearMsgTimer=null;}
   const cm=document.getElementById('clearMsg'); if(cm) cm.style.opacity='0';
   if(renMode) setupRenTerrain();
+  atkReset();
   updUI(); fillQ(); spawn(); draw();
   tplGoHome();  // 2巡目を出していたら、1巡目に戻す
   tplWatch();   // 地形もツモも変わったので、テンプレートの判定をやり直す
@@ -10437,6 +10500,7 @@ const UI_ITEMS = [
   { id:'deka',        label:'デカミノ' },
   { id:'ren',         label:'REN' },
   { id:'dig',         label:'せりあがり' },
+  { id:'attack',      label:'攻撃（送ったライン数）' },
   { id:'shot',        label:'カンペ画像' },
   { id:'reset',       label:'リセット' },
   { id:'resetTerrain',label:'地形のみリセット' },
@@ -10535,7 +10599,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.25.1';
+const APP_VERSION = '2.26.0';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;

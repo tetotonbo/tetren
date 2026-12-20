@@ -496,5 +496,8 @@
  "「パズル」のドネイトパズル。くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題を自動で作ります。できなければ「答えを見る」で手順が出ます": "Puzzles → Donation puzzle. It builds a problem where you cover a pit with a piece to make a roof, then score a T-spin double. If you get stuck, Show the answer lays out the solution.",
  "くぼみをミノでふさいで屋根にし、Tスピンダブルを打つ問題。打ったあと、ふさいだ穴がまた開くのがドネイト。難しさを選べ、「むずかしい」は渡されたミノを全部使わないと解けず、たまにSTSDなど中盤テンプレの形（Tスピンを2〜3回）も出ます。「前の問題」「次の問題」「答えを見る」で進めます。「ライン消去なし」をONにすると、準備のミノでラインを消さない問題だけが出ます": "A problem where you cover a pit with a piece to make a roof, then score a T-spin double. After the clear, the pit you covered opens up again — that is the donation. Pick a difficulty (the number of setup pieces) and move on with Previous, Next problem and Show the answer. Turn on “No line clears” to get only problems where the setup pieces clear no lines. Hard needs every piece you are given, and sometimes deals midgame setups such as STSD (two or three T-spins).",
  "ライン消去なし": "No line clears",
- "ONにすると、準備のミノでラインを消さない問題だけを出します": "When on, only problems where the setup pieces clear no lines are given."
+ "ONにすると、準備のミノでラインを消さない問題だけを出します": "When on, only problems where the setup pieces clear no lines are given.",
+ "攻撃（送ったライン数）": "Attack (lines sent)",
+ "相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません": "Total lines sent to the opponent. The small number on the right is from your last clear. Counted as in Tetris vs Tetris in Puyo Puyo Tetris 2; lines used to offset rising garbage are not included.",
+ "盤面と、その上の LINE（消したライン数）と 攻撃（相手に送ったライン数）": "The board, with LINE (lines cleared) and Attack (lines sent to the opponent) above it."
 }
