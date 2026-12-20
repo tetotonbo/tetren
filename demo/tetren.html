@@ -176,7 +176,11 @@ body.ppt2-theme #nextCanvas {
   width:300px; display:flex;
   background:#1f2937; border:1px solid #374151; border-radius:6px; padding:2px 0;
 }
-#stats-bar .stat-col { display:flex; align-items:baseline; justify-content:center; gap:8px; }
+#stats-bar .stat-line { display:flex; align-items:baseline; justify-content:center; gap:8px; }
+/* LPM・APM（1分あたり）。数字が動いても揺れないよう、幅をそろえた数字にする */
+.stat-rate { display:flex; align-items:baseline; justify-content:center; gap:6px; line-height:1.25; }
+.stat-rate span { font-size:10px; color:#9ca3af; letter-spacing:1px; }
+.stat-rate b { font-size:12px; color:#d1d5db; min-width:38px; font-variant-numeric:tabular-nums; }
 /* 直前の1手で送ったぶん。出たり消えたりで合計の位置がずれないよう、幅は取っておく */
 #atkLastEl { min-width:28px; font-size:13px; font-weight:bold; color:#4ade80; }
 #atkLastEl.zero { color:#6b7280; }
@@ -873,6 +877,10 @@ const I18N_EN = {
 "180度回転ボタン": "Rotate 180° button",
 "1〜10。大きいほど速く落ちます": "1-10. Higher is faster.",
 "1つ前に出した問題に戻ります": "Go back to the previous problem.",
+"1分あたりに消したライン数": "Lines cleared per minute",
+"1分あたりに送った攻撃のライン数": "Attack lines sent per minute",
+"1分あたりの速さ。LPM は消したライン数、APM は送った攻撃のライン数です。リセット後の最初の操作から計り、10秒以上操作がないときと設定を開いたときは時計が止まります": "Speed per minute. LPM is lines cleared and APM is attack lines sent. Timing starts with your first input after a reset and pauses after 10 seconds without input or when you open the settings.",
+"1分あたりの速さ。LPM は消したライン数、APM は送った攻撃のライン数です。リセット後の最初の操作から計り、10秒以上操作がないときと設定を開いたときは時計が止まります。40LINE は GO から計ります": "Speed per minute. LPM is lines cleared and APM is attack lines sent. Timing starts with your first input after a reset and pauses after 10 seconds without input or when you open the settings. 40 LINE is timed from GO.",
 "1回のせりあがりで何段上がるかの割合です。合計が100％になるように決めてください。": "How likely each number of rows is on a single rise. Make the total 100%.",
 "1回のせりあがりで何段上げるかを、段数ごとの割合で決めます": "Set how many rows rise at once, as a chance for each number of rows.",
 "1回目": "1st",
@@ -938,6 +946,8 @@ const I18N_EN = {
 "Iミノをホールドに持った、4手で埋める形にします": "You hold an I and four pieces fill the gap",
 "Iミノを最初からHOLDに入れる": "Start with the I piece in Hold",
 "Jミノを最初からHOLDに入れる": "Start with the J piece in Hold",
+"LPM・APM": "LPM / APM",
+"LPM（1分あたりに消したライン数）と APM（1分あたりに送った攻撃のライン数）を表示。PC版は「LINE」と「攻撃」の下、スマホ版はNEXTの下（横向きでは操作ボタンの上）に出る。リセット後の最初の操作から計り、10秒以上操作がないときは時計が止まるので、考えたり地形を作ったりしていても下がり続けない。設定の「表示」で隠せる": "Added LPM (lines cleared per minute) and APM (attack lines sent per minute). On desktop they sit under LINE and Attack; on mobile, under NEXT (above the controls in landscape). Timing starts with your first input after a reset and pauses after 10 seconds without input, so thinking or building a board does not keep dragging the numbers down. You can hide them under Display in the settings.",
 "Lスティック 上": "L-stick up",
 "Lスティック 下": "L-stick down",
 "Lスティック 右": "L-stick right",
@@ -2418,14 +2428,20 @@ if (document.readyState === 'loading') {
     <!-- 消したライン数と、送った攻撃のライン数。スマホ版と同じく盤面の上に置く -->
     <div id="stats-bar">
       <div class="stat-col" data-ui="lines">
-        <span class="stat-lbl">LINE</span>
-        <span class="stat-val" id="linesEl">0</span>
+        <div class="stat-line">
+          <span class="stat-lbl">LINE</span>
+          <span class="stat-val" id="linesEl">0</span>
+        </div>
+        <div class="stat-rate" data-ui="rate" title="1分あたりに消したライン数"><span>LPM</span><b id="lpmEl">-</b></div>
       </div>
-      <!-- 相手に送った攻撃ライン数。右の小さい数字は直前の1手 -->
-      <div class="stat-col" data-ui="attack" title="相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません">
-        <span class="stat-lbl">攻撃</span>
-        <span class="stat-val" id="atkEl">0</span>
-        <span id="atkLastEl"></span>
+      <div class="stat-col" data-ui="attack">
+        <!-- 相手に送った攻撃ライン数。右の小さい数字は直前の1手 -->
+        <div class="stat-line" title="相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません">
+          <span class="stat-lbl">攻撃</span>
+          <span class="stat-val" id="atkEl">0</span>
+          <span id="atkLastEl"></span>
+        </div>
+        <div class="stat-rate" data-ui="rate" title="1分あたりに送った攻撃のライン数"><span>APM</span><b id="apmEl">-</b></div>
       </div>
     </div>
     <div style="position:relative;display:inline-block;" id="boardWrap">
@@ -3084,6 +3100,8 @@ if (document.readyState === 'loading') {
             <td>消したライン数</td></tr>
         <tr><th>攻撃</th>
             <td>相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません</td></tr>
+        <tr><th>LPM・APM</th>
+            <td>1分あたりの速さ。LPM は消したライン数、APM は送った攻撃のライン数です。リセット後の最初の操作から計り、10秒以上操作がないときと設定を開いたときは時計が止まります。40LINE は GO から計ります</td></tr>
         <tr><th>ミノを捨てる</th>
             <td>現在のミノを捨てて次を出す</td></tr>
         <tr><th>戻す</th>
@@ -3218,6 +3236,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.27.0 / 2.26.0</span><span class="vl-date">2026-12-20</span></div><ul><li>LPM（1分あたりに消したライン数）と APM（1分あたりに送った攻撃のライン数）を表示。PC版は「LINE」と「攻撃」の下、スマホ版はNEXTの下（横向きでは操作ボタンの上）に出る。リセット後の最初の操作から計り、10秒以上操作がないときは時計が止まるので、考えたり地形を作ったりしていても下がり続けない。設定の「表示」で隠せる</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.26.0 / 2.25.0</span><span class="vl-date">2026-12-20</span></div><ul><li>盤面の上の「LINE」の隣に「攻撃」を追加。ぷよテトの対戦（テトリス同士）なら相手に何ライン送れたかを、合計と直前の1手で出す。消したときの文字の下には、B2BやRENがいくつ足されたかも出る。せりあがりを相殺したぶんは数えない。設定の「表示」で隠せる（コメントでいただいたご要望です）</li><li>攻撃の計算を実際のぷよテト2に合わせた。RENの加算が1REN早かった、パフェは10で固定なのに消したぶんも足していた、B2B中のTスピンミニに+1が付いていなかった、の3つを直した。「相殺」「パフェ探索の火力」「TD中空け対策」で使う数字も同じ計算にそろう</li><li>消したときの「TETRIS」「REN」などの文字が、低い画面では下にはみ出して見えなかったのを直した。入りきらないときはHOLDの左に出る（PC版）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.1 / 2.24.1</span><span class="vl-date">2026-12-20</span></div><ul><li>パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.0 / 2.24.0</span><span class="vl-date">2026-12-20</span></div><ul><li>ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした</li><li>「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る</li></ul></div>
@@ -4560,6 +4579,7 @@ function ghostRow() {
 
 // ===== 移動 =====
 function moveH(dc) {
+  rateInput();
   if (areBlocked()) return;
   // デカミノモードでも論理座標で動くので特別処理不要
   if (valid(cur, 0, dc, cur.state)) {
@@ -4569,6 +4589,7 @@ function moveH(dc) {
   }
 }
 function softDrop() {
+  rateInput();
   if (areBlocked()) return false;
   if (valid(cur, 1, 0, cur.state)) {
     cur.row++;
@@ -4579,6 +4600,7 @@ function softDrop() {
   return false;
 }
 function hardDrop() {
+  rateInput();
   if (areBlocked()) return;
   let d=0;
   while (valid(cur,1,0,cur.state)) { cur.row++; d++; }
@@ -4591,6 +4613,7 @@ function hardDrop() {
 // 180度（dir=2）のキックはガイドラインに無いので TETR.IO の SRS+ に合わせてある。
 // 90度ぶんは今までどおりガイドラインのまま
 function rotate(dir) { // dir: 1=CW, -1=CCW, 2=180度
+  rateInput();
   if (areBlocked()) return;
   const from = cur.state;
   const to   = (from + (dir===1 ? 1 : dir===2 ? 2 : 3)) % 4;
@@ -4611,6 +4634,7 @@ function rotate(dir) { // dir: 1=CW, -1=CCW, 2=180度
 
 // ===== ホールド =====
 function doHold() {
+  rateInput();
   if (areBlocked()) return;
   setTimeout(tplRefresh, 0);
   // 連続ホールドOFFのときは、ミノを置くまで再ホールドできない（通常のテトリスと同じ）
@@ -5839,7 +5863,7 @@ function saveSnapshot() {
     bag:      [...bag],
     nextQ:    [...nextQ],
     score, level, lines, b2b, ren, dropInterval,
-    digCount, atkTotal, atkLast,
+    digCount, atkTotal, atkLast, rateMs,
   });
   if (undoStack.length > UNDO_MAX) undoStack.shift(); // 上限超えたら古いものを削除
 }
@@ -5877,6 +5901,7 @@ function undo() {
   digCount     = s.digCount;
   atkTotal     = s.atkTotal;
   atkLast      = s.atkLast;
+  if (!sprintMode) rateMs = s.rateMs;   // 40LINEの時計は戻らない
   updAtk();
   lastDrop     = 0;
   timeDigLastTs = 0;
@@ -6190,15 +6215,59 @@ function atkParts(cleared, tSpin, wasB2B, renNo, isPerfect) {
 // せりあがりを相殺したぶんは、実際のぷよテトと同じで相手には届かないので数えない。
 let atkTotal = 0;      // 送ったライン数の合計
 let atkLast  = null;   // 直前に消した手で送ったライン数（まだ無ければ null）
-function atkReset() { atkTotal = 0; atkLast = null; updAtk(); }
+function atkReset() {
+  atkTotal = 0; atkLast = null;
+  rateMs = 0; rateLine0 = lines; rateRest();
+  updAtk();
+}
 function updAtk() {
   document.getElementById('atkEl').textContent = atkTotal;
   const el = document.getElementById('atkLastEl');
   el.textContent = atkLast === null ? '' : '+' + atkLast;
   el.classList.toggle('zero', !atkLast);
+  rateDraw();
 }
+
+// ===== LPM・APM =====
+// LPM=1分あたりに消したライン数、APM=1分あたりに送った攻撃のライン数。
+// 時計はリセット後の最初の操作で動き出す。考え込んだり地形を作ったりしている間に
+// 数字が下がり続けないよう、しばらく操作が無いときと設定などを開いたときは止める。
+const RATE_IDLE = 10000;   // これだけ操作が無ければ止める（ミリ秒）
+let rateMs = 0;            // 動いていた時間の合計
+let rateInputAt = 0;       // 最後に操作した時刻（0なら止まっている）
+let rateTs = 0, rateDrawn = 0;
+let rateLine0 = 0;         // 数え始めたときの LINE の値
+function rateInput() {
+  const now = performance.now();
+  if (!rateInputAt || now - rateInputAt > RATE_IDLE) rateTs = now;   // 止まっていた間は数えない
+  rateInputAt = now;
+}
+function rateRest()  { rateInputAt = 0; }
+function rateTick(ts) {
+  const dt = rateTs ? Math.max(0, ts - rateTs) : 0;
+  rateTs = Math.max(rateTs, ts);
+  if (puzzleMode && puzzleOver) return;   // パズルの決着後
+  if (sprintMode && sprintStartMs) {      // 40LINE は、競っているタイムをそのまま使う
+    if (sprintEndMs) return;
+    rateMs = Math.max(0, ts - sprintStartMs);
+  } else {
+    if (!rateInputAt || ts - rateInputAt > RATE_IDLE) return;
+    rateMs += dt;
+  }
+  if (ts - rateDrawn >= 500) { rateDrawn = ts; rateDraw(); }
+}
+// 別のタブや別のアプリを見ていた時間は数えない
+document.addEventListener('visibilitychange', () => { rateTs = 0; });
+function rateDraw() {
+  // 始まってすぐは割る数が小さすぎて大きな数字が出るので、1秒たつまで出さない
+  const f = n => rateMs < 1000 ? '-' : (n * 60000 / rateMs).toFixed(1);
+  document.getElementById('lpmEl').textContent = f(lines - rateLine0);
+  document.getElementById('apmEl').textContent = f(atkTotal);
+}
+
 // 消した手のあとに呼ぶ。cut=相殺に使われたライン数
 function atkSend(p, cut) {
+  rateTick(performance.now());   // コマの合間に消したぶんも、今の時刻で割る
   const sent = p.total - cut;
   atkLast = sent;
   atkTotal += sent;
@@ -6571,6 +6640,7 @@ let rafId;
 function loop(ts) {
   pollGamepad();          // コントローラは毎フレーム読む
   if (gameOver) return;
+  rateTick(ts);           // LPM・APMの時計
 
   // 硬直が明けたら、押したままのぶんと押し直した横移動をここで効かせる
   if (areUntil && ts >= areUntil) endAre();
@@ -11867,6 +11937,7 @@ function sprintOnClear(n) {
   sprintLines = Math.min(SPRINT_GOAL, sprintLines + n);
   if (sprintLines >= SPRINT_GOAL) {
     sprintEndMs = performance.now();
+    rateMs = sprintEndMs - sprintStartMs;   // LPM・APMも、出したタイムで計算する
     const t = sprintEndMs - sprintStartMs;
     const isNewBest = (sprintBest === null || t < sprintBest);
     if (isNewBest) { sprintBest = t; saveSprintBest(); }
@@ -12185,6 +12256,7 @@ const UI_ITEMS = [
   { id:'shot',        label:'カンペ画像' },
   { id:'lines',       label:'LINES' },
   { id:'attack',      label:'攻撃（送ったライン数）' },
+  { id:'rate',        label:'LPM・APM' },
   { id:'verSwitch',   label:'スマホ版へ' },
   { id:'lang',       label:'言語切り替え' },
   { id:'help',        label:'使い方' },
@@ -12327,6 +12399,7 @@ function renderSkinList() {
 }
 
 function openConfig() {
+  rateRest();   // 設定を見ている間は、LPM・APMの時計を止める
   // 待機中があればキャンセル
   if (kcWaiting) { renderKcBtn(kcWaiting.id, kcWaiting.slot); kcWaiting = null; }
   switchConfigTab('key');
@@ -12413,7 +12486,7 @@ function kcMatch(id, code) {
 //   MINOR … 後方互換のある機能追加
 //   PATCH … 不具合修正・数値調整
 // 変更履歴は CHANGELOG.md を参照。
-const APP_VERSION = '2.25.0';
+const APP_VERSION = '2.26.0';
 
 (function showVersion(){
   const el = document.getElementById('verLabel');
@@ -12428,7 +12501,7 @@ const APP_VERSION = '2.25.0';
 })();
 
 // ===== 使い方（はじめて来た人への案内） =====
-function openHelp()  { switchHelpTab('start'); document.getElementById('helpOverlay').classList.add('open'); }
+function openHelp()  { rateRest(); switchHelpTab('start'); document.getElementById('helpOverlay').classList.add('open'); }
 function closeHelp() { document.getElementById('helpOverlay').classList.remove('open'); }
 function switchHelpTab(name) {
   const TABS = { start:['helpTabStart','helpPaneStart'], map:['helpTabMap','helpPaneMap'], btn:['helpTabBtn','helpPaneBtn'], do:['helpTabDo','helpPaneDo'] };

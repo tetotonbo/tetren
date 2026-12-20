@@ -499,5 +499,10 @@
  "ONにすると、準備のミノでラインを消さない問題だけを出します": "When on, only problems where the setup pieces clear no lines are given.",
  "攻撃（送ったライン数）": "Attack (lines sent)",
  "相手に送ったライン数の合計。右の小さい数字は直前に消したときのぶんです。ぷよぷよテトリス2のテトリス同士の対戦と同じ数え方で、せりあがりを相殺したぶんは入りません": "Total lines sent to the opponent. The small number on the right is from your last clear. Counted as in Tetris vs Tetris in Puyo Puyo Tetris 2; lines used to offset rising garbage are not included.",
- "盤面と、その上の LINE（消したライン数）と 攻撃（相手に送ったライン数）": "The board, with LINE (lines cleared) and Attack (lines sent to the opponent) above it."
+ "盤面と、その上の LINE（消したライン数）と 攻撃（相手に送ったライン数）": "The board, with LINE (lines cleared) and Attack (lines sent to the opponent) above it.",
+ "LPM・APM": "LPM / APM",
+ "1分あたりに消したライン数": "Lines cleared per minute",
+ "1分あたりに送った攻撃のライン数": "Attack lines sent per minute",
+ "1分あたりの速さ。LPM は消したライン数、APM は送った攻撃のライン数です。リセット後の最初の操作から計り、10秒以上操作がないときと設定を開いたときは時計が止まります。40LINE は GO から計ります": "Speed per minute. LPM is lines cleared and APM is attack lines sent. Timing starts with your first input after a reset and pauses after 10 seconds without input or when you open the settings. 40 LINE is timed from GO.",
+ "1分あたりの速さ。LPM は消したライン数、APM は送った攻撃のライン数です。リセット後の最初の操作から計り、10秒以上操作がないときと設定を開いたときは時計が止まります": "Speed per minute. LPM is lines cleared and APM is attack lines sent. Timing starts with your first input after a reset and pauses after 10 seconds without input or when you open the settings."
 }
