@@ -1,4 +1,5 @@
 {
+ "パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）": "Pressing the Puzzles button while you are playing a puzzle now ends it and returns to normal practice. DPC setup, Custom bag and Garbage end it too (C4W, Big pieces, Marathon and 40 LINE already did).",
  "ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした": "Rebuilt the Hard level of the Donation puzzle. Problems you could solve by adding one roof piece and dumping the rest are gone: every problem now needs all the pieces you are given.",
  "「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る": "Hard now sometimes deals midgame setups (STSD, Chidorigoshi, DT Cannon, TD Attack, King Crimson, TST Tower, Double Dagger). Land two or three T-spins in a row to clear it; the name of the setup appears when you clear it or press Show answer.",
  "テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした": "When a template is showing its second bag, clearing the board (Reset, Board only and so on) now returns it to the first bag.",

@@ -1242,6 +1242,7 @@ const I18N_EN = {
 "バージョン履歴は大きな変更（A.B.C の C が 0 の版）だけを出すようにした": "The version history now lists only major changes (releases where C in A.B.C is 0).",
 "パステル": "Pastel",
 "パズル": "Puzzles",
+"パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）": "Pressing the Puzzles button while you are playing a puzzle now ends it and returns to normal practice. DPC setup, Custom bag and Garbage end it too (C4W, Big pieces, Marathon and 40 LINE already did).",
 "パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした": "Puzzle messages such as “The T-spin double was not made”, “The board did not come out empty” and “Building a problem…” now appear over the board, like “Clear!”, slightly smaller.",
 "パズル（パフェ・ドネイト）": "Puzzles (PC / Donation)",
 "パターンが4つ以上あるテンプレートは、2列や3列に折り返して並べるようにした。次の巡に進んで絵が小さくなりすぎるときは、窓が下に伸びる（前の巡に戻ると元の大きさに戻る）": "Templates with four or more patterns now wrap into two or three columns. If moving to the next bag would make the pictures too small, the window grows downward (and returns to its size when you go back).",
@@ -1599,7 +1600,7 @@ const I18N_EN = {
 "抜く数を選んでからランダムに決める方式に変更": "You now choose how many to remove and the pieces are drawn at random.",
 "押している間だけ、盤面のタップ・なぞりでブロックを置けます。もう一度押すと切れます": "While it is on, tapping or swiping the board places blocks. Press it again to turn it off.",
 "押すたびに、自由落下を動かす／止める（落下設定の値はそのまま）。開いた直後は止まっています": "Each tap starts or stops the piece falling on its own (the gravity value stays). It starts paused.",
-"押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます": "Opens a menu where you choose PC puzzle or Donation puzzle.",
+"押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます。遊んでいるときに押すと、パズルを終わります": "Opens a menu where you choose PC puzzle or Donation puzzle. Press it while playing to end the puzzle.",
 "掘って受けるか、相殺して返すかの練習に。秒数は0.1刻みで変えられます。": "For practising whether to dig or to offset and hit back. The time can be changed in 0.1 s steps.",
 "探索はいつも「下から (消える行数+4) 行」だけを切り出して行う。": "The search always works on just the bottom (cleared rows + 4) rows.",
 "探索中…": "Searching...",
@@ -2222,12 +2223,12 @@ if (document.readyState === 'loading') {
     <div class="dpc-side-row" data-ui="dpc">
       <button class="side-btn" style="flex:1;min-width:0;white-space:nowrap;"
         title="DPCセット。選んだミノをHOLDした状態にして、ミノの順番をリセットします"
-        onclick="if(!gameOver)openDpc()">DPC</button>
-      <button class="side-btn again" id="dpcAgainBtn" onclick="if(!gameOver)repeatDpc()">↻</button>
+        onclick="quitPuzzle();if(!gameOver)openDpc()">DPC</button>
+      <button class="side-btn again" id="dpcAgainBtn" onclick="quitPuzzle();if(!gameOver)repeatDpc()">↻</button>
     </div>
     <div class="dpc-side-row" data-ui="miss">
-      <button class="side-btn" style="flex:1;" onclick="openMiss()">ミノ欠け</button>
-      <button class="side-btn again" id="missAgainBtn" onclick="repeatMiss()">↻</button>
+      <button class="side-btn" style="flex:1;" onclick="quitPuzzle();openMiss()">ミノ欠け</button>
+      <button class="side-btn again" id="missAgainBtn" onclick="quitPuzzle();repeatMiss()">↻</button>
     </div>
     <div data-ui="pcSearch" style="width:100%;margin-top:2px;">
       <button class="side-btn" style="width:100%;" onclick="searchPerfectClear()"
@@ -2776,7 +2777,7 @@ if (document.readyState === 'loading') {
         <tr><th>↻</th>
             <td>前回選んだミノで、もう一度セットし直します</td></tr>
         <tr><th>パズル</th>
-            <td>押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます</td></tr>
+            <td>押すと開いて、パフェパズルとドネイトパズルのどちらで遊ぶかを選べます。遊んでいるときに押すと、パズルを終わります</td></tr>
         <tr><th>パフェパズル</th>
             <td>パフェができる問題を自動で作ります。難しさを選べ、「前の問題」「次の問題」「答えを見る」で進めます</td></tr>
         <tr><th>ドネイトパズル</th>
@@ -2876,6 +2877,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.1 / 2.24.1</span><span class="vl-date">2026-12-20</span></div><ul><li>パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.0 / 2.24.0</span><span class="vl-date">2026-12-20</span></div><ul><li>ドネイトパズルの「むずかしい」を作り直した。屋根を1個つけて残りを適当に置くだけで解ける問題をなくし、渡されたミノを全部使わないと解けない問題だけを出すようにした</li><li>「むずかしい」に、たまに中盤テンプレの形（STSD・千鳥格子・DT砲・TDアタック・キングクリムゾン・TSTタワー・ダブルダガー）が出るようにした。Tスピンを続けて2〜3回決めるとクリアで、クリアしたときと「答えを見る」で形の名前が出る</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.24.0 / 2.23.0</span><span class="vl-date">2026-12-20</span></div><ul><li>テンプレートの2巡目を出しているとき、「リセット」や「地形のみ」などで地形を消すと、1巡目の表示に戻るようにした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.23.0 / 2.22.0</span><span class="vl-date">2026-12-20</span></div><ul><li>「パフェパズル」と「ドネイトパズル」のボタンを「パズル」にまとめた。押すと開いて、どちらで遊ぶかを選べる（遊んでいる間は「パズル」も緑になる）</li><li>パズルの「Tスピンダブルを決められませんでした」「空になりませんでした」「問題を作っています…」などの文字を、「クリア！」と同じように盤面の上に少し小さめで出すようにした</li></ul></div>
@@ -5298,7 +5300,14 @@ function puzzleMenuStyle() {
   b.style.borderColor = puzzleMode ? '#22c55e' : '';
   b.style.color       = puzzleMode ? '#fff' : '';
 }
+// 遊んでいるパズルをやめて、ふつうの練習に戻す。「パズル」ボタンと、ほかの練習のボタンから呼ぶ
+function quitPuzzle() {
+  if (!puzzleMode) return;
+  stopPuzzle();
+  closePuzzleMenu();
+}
 function togglePuzzleMenu() {
+  if (puzzleMode) { quitPuzzle(); return; }   // 遊んでいる間は、押すと終わる
   const open = !puzzleMenuOpen();
   if (open) closeDigPanel();
   setPuzzleMenuOpen(open);
@@ -7624,7 +7633,7 @@ function digPanelOpen(){
   const box=document.getElementById('digPanel');
   return !!box && box.style.display === 'block';
 }
-function toggleDigPanel() { if (!digPanelOpen()) closePuzzleMenu(); setDigPanelOpen(!digPanelOpen()); }
+function toggleDigPanel() { if (!digPanelOpen()) { quitPuzzle(); closePuzzleMenu(); } setDigPanelOpen(!digPanelOpen()); }
 
 // ===== ライン設定（複数段せりあがり） =====
 // 1回のせりあがりで何段上げるかを、段数ごとの割合（合計100％）で決める。
@@ -8557,6 +8566,7 @@ const DPC_ROWS = [['I','T','O'], ['J','L','S','Z']];
 let lastDpcType = null;   // ↻ボタン用：直前に選んだミノ
 
 function openDpc(){
+  quitPuzzle();
   closeDigPanel();
   document.getElementById('dpcOverlay').classList.add('open');
   renderDpcGrid();
@@ -8716,6 +8726,7 @@ function setDpcHold(type){
 }
 // 前回選んだミノでもう一度同じセットをやり直す
 function repeatDpc(){
+  quitPuzzle();
   if(!lastDpcType){ openDpc(); return; }
   setDpcHold(lastDpcType);
 }
@@ -8734,6 +8745,7 @@ let lastMiss=null;                              // {multi:false,type} か {multi
 const missPick={ multi:true, sel:new Set() };  // 選択画面の状態
 
 function openMiss(){
+  quitPuzzle();
   closeDigPanel();
   const ks = document.getElementById('missKeepSw'); if(ks) ks.checked = !!opts.missKeep;
   missPick.sel.clear();
@@ -8955,6 +8967,7 @@ function startMissMulti(){
   applyMissMulti([...missPick.sel]);
 }
 function repeatMiss(){
+  quitPuzzle();
   if(!lastMiss){ openMiss(); return; }
   // ランダムで始めたときは、押すたびに引き直す（地形は覚えたものを使い回す）
   if(lastMiss.random) startMissRandom(lastMiss.n, false);
@@ -10522,7 +10535,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.25.0';
+const APP_VERSION = '2.25.1';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;
