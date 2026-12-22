@@ -1105,6 +1105,7 @@ const I18N_EN = {
 "はちみつ砲に1巡目の2パターン目（Jを左側に立てる形）を追加": "Added a second first-bag pattern to Hachimitsu, with the J standing on the left.",
 "はちみつ砲の1パターン目を組み終えると、専用の2巡目（3パターン）を自動で表示するようにした": "Finishing the first Hachimitsu pattern now shows its own second bag (3 patterns) automatically.",
 "はちみつ砲の1巡目「1つ目」に続く2巡目に、JとOを右端に積む形を追加して4パターンにした": "Added a shape that stacks J and O on the right edge to the second bag that follows the first Hachimitsu pattern, making 4 patterns.",
+"はちみつ砲の1巡目「2つ目」に続く2巡目から、1巡目のJを右に置いて始める2つの形を外した（2つ目の形からは組めないため）。6パターン → 4パターン": "Removed the two shapes that start with the first J on the right from the second bag that follows the second Hachimitsu pattern, since they cannot be built from that pattern. 6 patterns → 4.",
 "はちみつ砲の1巡目「2つ目」に続く2巡目を、2パターンから6パターンに増やした（1巡目のJを右に置いて始める形もまとめて表示）": "The second bag that follows the second Hachimitsu pattern now has 6 patterns instead of 2 (shapes that start with the first J on the right are shown together with the rest).",
 "はちみつ砲の2パターン目を組み終えると、専用の2巡目（2パターン）を自動で表示するようにした": "Finishing the second Hachimitsu pattern now shows its own second bag (2 patterns) automatically.",
 "ひとつ前の巡に戻ります": "Goes back to the previous bag",
@@ -1139,6 +1140,7 @@ const I18N_EN = {
 "カンペ画像に 開幕テンプレート のボタンを追加。押すと1巡目の置き方を浮かぶ窓で表示する": "Added an Opener templates button to the reference image, which shows the first-bag placement in a floating window.",
 "カンペ画像のウィンドウから 「最前面」「追加」「変更」を外し、閉じるを × にした": "Removed Pin, Add and Change from the reference image window, and made the close button an ×.",
 "カンペ画像の開幕テンプレートに 「いまの地形を登録」 を追加": "Added Save current board to the opener templates in the reference image.",
+"カンペ画像の開幕テンプレートを押しても、地形とミノ順をクリアしないようにした。いまの地形のまま重ねて見られる。開幕から試したいときはリセットを押す": "Choosing an opener template under Reference no longer clears the board or the piece order, so you can lay it over the board you have now. Press Reset to try it from the opening.",
 "カンペ画像を何枚でも並べられるようにした。ウィンドウのバーに「追加」ボタン（「変更」の左）を新設し、押すともう1枚出せる。あわせて「画像を変更」を「変更」に短縮": "You can now have any number of reference images open. An Add button was put in the window bar, to the left of Change, and Change image was shortened to Change.",
 "カンペ画像を開く": "Open reference image",
 "キャンセル": "Cancel",
@@ -2918,6 +2920,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.28.0 / 2.27.0</span><span class="vl-date">2026-12-23</span></div><ul><li>カンペ画像の開幕テンプレートを押しても、地形とミノ順をクリアしないようにした。いまの地形のまま重ねて見られる。開幕から試したいときはリセットを押す</li><li>はちみつ砲の1巡目「2つ目」に続く2巡目から、1巡目のJを右に置いて始める2つの形を外した（2つ目の形からは組めないため）。6パターン → 4パターン</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.27.0 / 2.26.0</span><span class="vl-date">2026-12-20</span></div><ul><li>LPM（1分あたりに消したライン数）と APM（1分あたりに送った攻撃のライン数）を表示。PC版は「LINE」と「攻撃」の下、スマホ版はNEXTの下（横向きでは操作ボタンの上）に出る。リセット後の最初の操作から計り、10秒以上操作がないときは時計が止まるので、考えたり地形を作ったりしていても下がり続けない。設定の「表示」で隠せる</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.26.0 / 2.25.0</span><span class="vl-date">2026-12-20</span></div><ul><li>盤面の上の「LINE」の隣に「攻撃」を追加。ぷよテトの対戦（テトリス同士）なら相手に何ライン送れたかを、合計と直前の1手で出す。消したときの文字の下には、B2BやRENがいくつ足されたかも出る。せりあがりを相殺したぶんは数えない。設定の「表示」で隠せる（コメントでいただいたご要望です）</li><li>攻撃の計算を実際のぷよテト2に合わせた。RENの加算が1REN早かった、パフェは10で固定なのに消したぶんも足していた、B2B中のTスピンミニに+1が付いていなかった、の3つを直した。「相殺」「パフェ探索の火力」「TD中空け対策」で使う数字も同じ計算にそろう</li><li>消したときの「TETRIS」「REN」などの文字が、低い画面では下にはみ出して見えなかったのを直した。入りきらないときはHOLDの左に出る（PC版）</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.25.1 / 2.24.1</span><span class="vl-date">2026-12-20</span></div><ul><li>パズルで遊んでいるときに「パズル」ボタンを押すと、パズルを終えてふつうの練習に戻るようにした。「DPCセット」「ミノ欠け」「せりあがり」を押したときも終わる（REN・デカミノ・マラソン・40LINEはこれまでどおり）</li></ul></div>
@@ -6419,24 +6422,6 @@ const TEMPLATES = [
       'JJSS..OO..',
       'IIII......',
     ],
-    [   // 1巡目のJを右に置いたとき
-      'IIII.ZZTOO',
-      'LLL.ZZTTOO',
-      'SSL..ZZTJJ',
-      'ISS.ZZJOOJ',
-      'ISS...JOOJ',
-      'ILSS..JJ..',
-      'ILLL......',
-    ],
-    [   // 1巡目のJを右に置いたとき
-      'IIII.ZZTOO',
-      'LLL.ZZTTOO',
-      'SSL..ZZTJJ',
-      'ISS.ZZLLSJ',
-      'IOO...LSSJ',
-      'IOOJ..LS..',
-      'IJJJ......',
-    ],
     [   // 右をJ・L・Oで埋める
       'IIII.ZZTOO',
       'LLL.ZZTTOO',
@@ -6605,8 +6590,7 @@ function openTemplate(id) {
   tplCols1 = tplCols2 = fit.cols;
   closeShot();
   closeTemplate();
-  // 開幕から試せるよう、地形もミノ順もリセットしてから出す
-  startGame();
+  // いまの地形とミノ順はそのまま（クリアしたいときはリセットを押す）
   const win = document.createElement('div');
   win.className = 'shot-win';
   win.id = 'tplWin';
@@ -6640,6 +6624,7 @@ function openTemplate(id) {
   window.addEventListener('pointerup',   fitTplCanvas);
   tplSizeWin();
   placeWinClear(win, { prefer: 'left', top: 60 });   // HOLD・NEXTに被らない場所へ
+  tplSig = ''; tplHadBlocks = false; tplWatch();   // いまの地形・ツモで判定する
   if (opts.tplMirrorWin) openTplMirrorWin();
 }
 
@@ -10664,7 +10649,7 @@ function switchAboutTab(name){
   }
 }
 function closeAbout(){ document.getElementById('aboutOverlay').classList.remove('open'); }
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.28.0';
 (function showVersion(){
   const el = document.getElementById('verLabel');
   if(!el) return;
