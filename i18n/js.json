@@ -285,5 +285,7 @@
  "キングクリムゾン": "King Crimson",
  "TSTタワー": "TST Tower",
  "ダブルダガー": "Double Dagger",
- "攻撃": "Attack"
+ "攻撃": "Attack",
+ "4マスがミノの形になっていません": "Those 4 cells are not a piece shape",
+ "4マスをひと筆でなぞってください": "Trace 4 cells in one stroke"
 }

@@ -432,7 +432,7 @@
  "利用についての案内と、バージョン履歴を出します": "Shows the terms of use and the version history.",
  "前回選んだミノで、もう一度セットし直します": "Sets it up again with the pieces you chose last time.",
  "押している間だけ、盤面のタップ・なぞりでブロックを置けます。もう一度押すと切れます": "While it is on, tapping or swiping the board places blocks. Press it again to turn it off.",
- "描くブロックの色。A はオート（なぞった形のミノの色になります）": "The colour you draw with. A is auto: the block takes the colour of the shape you drew.",
+ "描くブロックの色。A はオート（4マスをひと筆でなぞると、その形のミノの色になります。同じミノをもう一度なぞると消えます）": "The colour you draw with. A is auto: trace 4 cells in one stroke and they take the colour of that piece. Trace the same piece again to erase it.",
  "操作ボタン": "Control pad",
  "画面の文字を英語に切り替えます。もう一度押すと日本語に戻ります": "Switches the text to English. Press it again to go back to Japanese.",
  "盤面の下（操作ボタン）": "Below the board (control pad)",
