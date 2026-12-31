@@ -703,6 +703,8 @@ input:checked + .tgl::after { transform:translateX(16px); }
 }
 /* 失敗などのお知らせは「クリア！」より少し小さく。改行はそのまま出す */
 #puzzleField.small { font-size:24px; line-height:1.3; letter-spacing:0; white-space:pre-line; }
+/* オートのなぞり直しのお知らせなど、操作のじゃまをしない控えめな文字 */
+#puzzleField.small.tiny { font-size:15px; font-weight:normal; text-shadow:0 1px 4px rgba(0,0,0,.8); }
 #sprintOverlay {
   position:absolute; inset:0; z-index:3;
   display:none; flex-direction:column;
@@ -1259,6 +1261,7 @@ const I18N_EN = {
 "やりたいこと別": "By task",
 "やり直す": "Starting over",
 "アウトライン": "Outline",
+"オートでなぞっている途中のマスの印を、ピンクから目立たない白っぽい印に変えた。「4マスをひと筆でなぞってください」などのお知らせも、小さく薄い文字にした": "The marks on cells you are tracing in Auto are now a subtle whitish tint instead of pink. Messages such as \"Trace 4 cells in one stroke\" are now shown in smaller, fainter text.",
 "オートでは、ブロックの上もなぞれるようにした。違う色のブロックを上からなぞれば塗り直せて、同じミノをもう一度なぞると消える。PC版は右クリックで1マスずつ消すこともできる": "In Auto you can now trace over blocks too. Tracing over blocks of another colour repaints them, and tracing the same piece again erases it. On desktop you can also right-click to erase one cell at a time.",
 "オート（なぞった形のミノ色になる）": "Auto (uses the colour of the shape you draw)",
 "カウントダウンを盤面の上に大きく表示するようにした（数字＋READY、半透明の暗幕つき）": "The countdown is now shown large over the board (the number plus READY, on a translucent dim layer).",
@@ -3242,6 +3245,7 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.29.1 / 2.28.1</span><span class="vl-date">2026-12-31</span></div><ul><li>オートでなぞっている途中のマスの印を、ピンクから目立たない白っぽい印に変えた。「4マスをひと筆でなぞってください」などのお知らせも、小さく薄い文字にした</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.29.0 / 2.28.0</span><span class="vl-date">2026-12-31</span></div><ul><li>地形編集のオート（A）の動きを、shiwehiさんのテト譜エディタの「自動」に合わせた。4マスをひと筆でなぞると、その形のミノの色で塗られる。なぞっている途中のマスは印だけ付いて、ミノの形でなければ何も置かれない（これまでは灰色で置いていた）</li><li>オートでは、ブロックの上もなぞれるようにした。違う色のブロックを上からなぞれば塗り直せて、同じミノをもう一度なぞると消える。PC版は右クリックで1マスずつ消すこともできる</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.28.0 / 2.27.0</span><span class="vl-date">2026-12-23</span></div><ul><li>カンペ画像の開幕テンプレートを押しても、地形とミノ順をクリアしないようにした。いまの地形のまま重ねて見られる。開幕から試したいときはリセットを押す</li><li>はちみつ砲の1巡目「2つ目」に続く2巡目から、1巡目のJを右に置いて始める2つの形を外した（2つ目の形からは組めないため）。6パターン → 4パターン</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.27.0 / 2.26.0</span><span class="vl-date">2026-12-20</span></div><ul><li>LPM（1分あたりに消したライン数）と APM（1分あたりに送った攻撃のライン数）を表示。PC版は「LINE」と「攻撃」の下、スマホ版はNEXTの下（横向きでは操作ボタンの上）に出る。リセット後の最初の操作から計り、10秒以上操作がないときは時計が止まるので、考えたり地形を作ったりしていても下がり続けない。設定の「表示」で隠せる</li></ul></div>
@@ -4792,7 +4796,7 @@ function applyAutoAt(row, col) {
     const color = pieceColor(type);
     for (const [r,c] of autoGroup) board[r][c] = erase ? null : color;
   } else {
-    puzzleFieldMsg('4マスがミノの形になっていません', '#f87171', true, 1500);
+    puzzleFieldMsg('4マスがミノの形になっていません', 'rgba(203,213,225,0.7)', 'tiny', 1500);
   }
   autoGroup = [];
   autoDone = true;
@@ -4804,7 +4808,7 @@ function autoEnd() {
   autoDone = false;
   if (!autoGroup.length) return;
   autoGroup = [];
-  puzzleFieldMsg('4マスをひと筆でなぞってください', '#f87171', true, 1500);
+  puzzleFieldMsg('4マスをひと筆でなぞってください', 'rgba(203,213,225,0.7)', 'tiny', 1500);
   draw();
 }
 
@@ -4815,14 +4819,15 @@ function drawAutoPending() {
   ctx.save();
   for (const [r,c] of autoGroup) {
     const x = c * BS, y = (r - BUF) * BS;
-    ctx.fillStyle = 'rgba(255,0,225,0.42)';
+    // 目立ちすぎないよう、白をうっすら重ねて細い枠と小さな点を付けるだけにする
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
     ctx.fillRect(x + 1, y + 1, BS - 2, BS - 2);
-    ctx.strokeStyle = 'rgb(255,0,225)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 2, y + 2, BS - 4, BS - 4);
-    ctx.fillStyle = 'rgb(255,0,225)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 2.5, y + 2.5, BS - 5, BS - 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.beginPath();
-    ctx.arc(x + BS / 2, y + BS / 2, BS * 0.18, 0, Math.PI * 2);
+    ctx.arc(x + BS / 2, y + BS / 2, BS * 0.1, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -9443,6 +9448,7 @@ function puzzleFieldMsg(text, color, small, ms) {
   if (!el) return;
   el.textContent = T(text);
   el.classList.toggle('small', !!small);
+  el.classList.toggle('tiny', small === 'tiny');   // 'tiny' はさらに小さく薄い控えめなお知らせ
   el.style.color = color;
   el.style.opacity = '1';
   if (puzzleMsgTimer) clearTimeout(puzzleMsgTimer);
@@ -12509,7 +12515,7 @@ function kcMatch(id, code) {
 //   MINOR … 後方互換のある機能追加
 //   PATCH … 不具合修正・数値調整
 // 変更履歴は CHANGELOG.md を参照。
-const APP_VERSION = '2.28.0';
+const APP_VERSION = '2.28.1';
 
 (function showVersion(){
   const el = document.getElementById('verLabel');
