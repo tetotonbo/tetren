@@ -703,6 +703,8 @@ input:checked + .tgl::after { transform:translateX(16px); }
 }
 /* 失敗などのお知らせは「クリア！」より少し小さく。改行はそのまま出す */
 #puzzleField.small { font-size:24px; line-height:1.3; letter-spacing:0; white-space:pre-line; }
+/* オートのなぞり直しのお知らせなど、操作のじゃまをしない控えめな文字 */
+#puzzleField.small.tiny { font-size:15px; font-weight:normal; text-shadow:0 1px 4px rgba(0,0,0,.8); }
 #sprintOverlay {
   position:absolute; inset:0; z-index:3;
   display:none; flex-direction:column;
@@ -909,6 +911,8 @@ const I18N_EN = {
 "40LINE再スタート": "Restart 40 LINE",
 "40ライン消すまでの時間を計ります。押すと3秒のカウントダウンのあと始まります": "Times how long you take to clear 40 lines. Starts after a 3 second countdown.",
 "40ライン達成でその場で止まるようにした": "The game now stops as soon as you clear 40 lines.",
+"4マスがミノの形になっていません": "Those 4 cells are not a piece shape",
+"4マスをひと筆でなぞってください": "Trace 4 cells in one stroke",
 "4列でRENを回す練習": "Practise combos in 4 columns",
 "DAS/ARR を ミリ秒で指定できるようにした": "DAS and ARR can now be set in milliseconds.",
 "DPC": "DPC",
@@ -1257,6 +1261,8 @@ const I18N_EN = {
 "やりたいこと別": "By task",
 "やり直す": "Starting over",
 "アウトライン": "Outline",
+"オートでなぞっている途中のマスの印を、ピンクから目立たない白っぽい印に変えた。「4マスをひと筆でなぞってください」などのお知らせも、小さく薄い文字にした": "The marks on cells you are tracing in Auto are now a subtle whitish tint instead of pink. Messages such as \"Trace 4 cells in one stroke\" are now shown in smaller, fainter text.",
+"オートでは、ブロックの上もなぞれるようにした。違う色のブロックを上からなぞれば塗り直せて、同じミノをもう一度なぞると消える。PC版は右クリックで1マスずつ消すこともできる": "In Auto you can now trace over blocks too. Tracing over blocks of another colour repaints them, and tracing the same piece again erases it. On desktop you can also right-click to erase one cell at a time.",
 "オート（なぞった形のミノ色になる）": "Auto (uses the colour of the shape you draw)",
 "カウントダウンを盤面の上に大きく表示するようにした（数字＋READY、半透明の暗幕つき）": "The countdown is now shown large over the board (the number plus READY, on a translucent dim layer).",
 "カンペ": "Reference",
@@ -1681,6 +1687,7 @@ const I18N_EN = {
 "地形編集ONのときに出る「カラー」の見出しを外した（パレットはそのまま）": "Removed the Colour heading shown while Edit board is on; the palette stays.",
 "地形編集がONのあいだは、クリック・ドラッグでブロックを置けます": "While Edit board is on, click or drag to place blocks.",
 "地形編集がONのあいだは、タップ・なぞりでブロックを置けます": "While Edit board is on, tap or swipe to place blocks.",
+"地形編集のオート（A）の動きを、shiwehiさんのテト譜エディタの「自動」に合わせた。4マスをひと筆でなぞると、その形のミノの色で塗られる。なぞっている途中のマスは印だけ付いて、ミノの形でなければ何も置かれない（これまでは灰色で置いていた）": "Auto (A) in board editing now works like Auto in shiwehi's fumen editor. Trace 4 cells in one stroke and they are painted in that piece's colour. Cells you are tracing are only marked, and nothing is placed if they do not form a piece (before, they were placed in grey).",
 "地形編集のチェックボックスが、設定から戻したときに見た目へ反映されていなかったのを修正": "Fixed the Edit board checkbox not reflecting the setting when you came back from the settings.",
 "地形編集の入り切りが保存されないのを修正": "Fixed the Edit board switch not being saved.",
 "地形編集の入切": "Toggle Edit board",
@@ -1759,7 +1766,7 @@ const I18N_EN = {
 "接地してから固定されるまで。0にすると接地した瞬間に固定されます": "Time from landing until the piece locks. At 0 it locks the moment it lands.",
 "接地してから固定されるまでの猶予。落下が1G以上のときに効きます": "Grace time from landing until the piece locks. It applies when gravity is 1G or more.",
 "接続中:": "Connected:",
-"描くブロックの色。A はオート（なぞった形のミノの色になります）": "The colour you draw with. A is auto: the block takes the colour of the shape you drew.",
+"描くブロックの色。A はオート（4マスをひと筆でなぞると、その形のミノの色になります。同じミノをもう一度なぞると消えます）": "The colour you draw with. A is auto: trace 4 cells in one stroke and they take the colour of that piece. Trace the same piece again to erase it.",
 "操作": "Controls",
 "操作ボタン": "Control pad",
 "操作ボタン3つ（この地形を取り込む／自動検出しなおす／別の画像）を読み取り結果の下（右カラム）へ移動。縦に長い画像でもボタンを探さずに済むようにした": "Moved the three buttons (Import this board, Detect again, Another image) below the detected result in the right column, so you do not have to hunt for them with a tall image.",
@@ -3144,7 +3151,7 @@ if (document.readyState === 'loading') {
         <tr><th>地形編集</th>
             <td>ONの間だけ、盤面のクリック/ドラッグでブロックを設置・消去できます</td></tr>
         <tr><th>色（A・おじゃま・各ミノ）</th>
-            <td>描くブロックの色。A はオート（なぞった形のミノの色になります）</td></tr>
+            <td>描くブロックの色。A はオート（4マスをひと筆でなぞると、その形のミノの色になります。同じミノをもう一度なぞると消えます）</td></tr>
         <tr><th>↑</th>
             <td>地形を一段せり上げる（直前と同じ穴）</td></tr>
         <tr><th>↓</th>
@@ -3238,6 +3245,8 @@ if (document.readyState === 'loading') {
     </div>
     <div class="cfg-pane" id="aboutPaneLog">
     <div class="ver-log">
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.29.1 / 2.28.1</span><span class="vl-date">2026-12-31</span></div><ul><li>オートでなぞっている途中のマスの印を、ピンクから目立たない白っぽい印に変えた。「4マスをひと筆でなぞってください」などのお知らせも、小さく薄い文字にした</li></ul></div>
+<div class="vl-item"><div class="vl-head"><span class="vl-no">v2.29.0 / 2.28.0</span><span class="vl-date">2026-12-31</span></div><ul><li>地形編集のオート（A）の動きを、shiwehiさんのテト譜エディタの「自動」に合わせた。4マスをひと筆でなぞると、その形のミノの色で塗られる。なぞっている途中のマスは印だけ付いて、ミノの形でなければ何も置かれない（これまでは灰色で置いていた）</li><li>オートでは、ブロックの上もなぞれるようにした。違う色のブロックを上からなぞれば塗り直せて、同じミノをもう一度なぞると消える。PC版は右クリックで1マスずつ消すこともできる</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.28.0 / 2.27.0</span><span class="vl-date">2026-12-23</span></div><ul><li>カンペ画像の開幕テンプレートを押しても、地形とミノ順をクリアしないようにした。いまの地形のまま重ねて見られる。開幕から試したいときはリセットを押す</li><li>はちみつ砲の1巡目「2つ目」に続く2巡目から、1巡目のJを右に置いて始める2つの形を外した（2つ目の形からは組めないため）。6パターン → 4パターン</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.27.0 / 2.26.0</span><span class="vl-date">2026-12-20</span></div><ul><li>LPM（1分あたりに消したライン数）と APM（1分あたりに送った攻撃のライン数）を表示。PC版は「LINE」と「攻撃」の下、スマホ版はNEXTの下（横向きでは操作ボタンの上）に出る。リセット後の最初の操作から計り、10秒以上操作がないときは時計が止まるので、考えたり地形を作ったりしていても下がり続けない。設定の「表示」で隠せる</li></ul></div>
 <div class="vl-item"><div class="vl-head"><span class="vl-no">v2.26.0 / 2.25.0</span><span class="vl-date">2026-12-20</span></div><ul><li>盤面の上の「LINE」の隣に「攻撃」を追加。ぷよテトの対戦（テトリス同士）なら相手に何ライン送れたかを、合計と直前の1手で出す。消したときの文字の下には、B2BやRENがいくつ足されたかも出る。せりあがりを相殺したぶんは数えない。設定の「表示」で隠せる（コメントでいただいたご要望です）</li><li>攻撃の計算を実際のぷよテト2に合わせた。RENの加算が1REN早かった、パフェは10で固定なのに消したぶんも足していた、B2B中のTスピンミニに+1が付いていなかった、の3つを直した。「相殺」「パフェ探索の火力」「TD中空け対策」で使う数字も同じ計算にそろう</li><li>消したときの「TETRIS」「REN」などの文字が、低い画面では下にはみ出して見えなかったのを直した。入りきらないときはHOLDの左に出る（PC版）</li></ul></div>
@@ -4753,9 +4762,13 @@ function getTerrainCell(e) {
 }
 
 // ===== オート（なぞった形のミノになる）=====
-// 置きかけの4マス。1マス目は自由、2マス目以降は既に置いたマスの上下左右のみ。
-// 4マス揃った時点で、その形に一致するミノの色へ塗り替えてリセットする。
+// shiwehiさんのテト譜エディタの「自動」と同じ動き。
+// ・ひと筆で4マスなぞる。なぞっている間は盤面を変えず、マスに印だけ付ける（空きマスでもブロックの上でもよい）
+// ・4マス目で形を見て、ミノの形ならそのミノの色で塗る。4マスとも既にそのミノの色なら、逆に消す
+// ・ミノの形でなければ何もしない。4マスに届かないまま離したときも何もしない
+// ・4マスで判定したあとは、離すまで次のマスを拾わない（4マス目から次が始まってしまうのを防ぐ）
 let autoGroup = [];
+let autoDone = false;
 // 形（正規化した4マスの並び）→ ミノ種別 の対応表
 const AUTO_SHAPES = {};
 (function buildAutoShapes() {
@@ -4768,26 +4781,56 @@ const AUTO_SHAPES = {};
   AUTO_SHAPES._key = key;
 })();
 
-function autoIsAdjacent(row, col) {
-  return autoGroup.some(([r,c]) => Math.abs(r-row) + Math.abs(c-col) === 1);
-}
+// なぞり始め
+function autoBegin() { autoGroup = []; autoDone = false; }
 
 // オート時の1マス処理。描画が必要ならtrueを返す
 function applyAutoAt(row, col) {
-  if (board[row][col]) return false;   // 既にある場所は素通り（削除は消去モード側で行う）
-  // 2マス目以降は、直前までに置いたマスと辺で接している場所だけ
-  if (autoGroup.length > 0 && !autoIsAdjacent(row, col)) return false;
-  board[row][col] = GARBAGE_COLOR;
+  if (autoDone) return false;
+  if (autoGroup.some(([r,c]) => r === row && c === col)) return false;
   autoGroup.push([row, col]);
-  if (autoGroup.length === 4) {
-    const type = AUTO_SHAPES[AUTO_SHAPES._key(autoGroup)];
-    if (type) {
-      const color = pieceColor(type);
-      for (const [r,c] of autoGroup) board[r][c] = color;
-    }
-    autoGroup = [];   // 次はまたどこからでも置ける
+  if (autoGroup.length < 4) return true;
+  const type = AUTO_SHAPES[AUTO_SHAPES._key(autoGroup)];
+  if (type) {
+    const erase = autoGroup.every(([r,c]) => board[r][c] && COLOR_TO_TYPE[board[r][c]] === type);
+    const color = pieceColor(type);
+    for (const [r,c] of autoGroup) board[r][c] = erase ? null : color;
+  } else {
+    puzzleFieldMsg('4マスがミノの形になっていません', 'rgba(203,213,225,0.7)', 'tiny', 1500);
   }
+  autoGroup = [];
+  autoDone = true;
   return true;
+}
+
+// なぞり終わり（離したとき）。4マスに届いていなければ印を消すだけ
+function autoEnd() {
+  autoDone = false;
+  if (!autoGroup.length) return;
+  autoGroup = [];
+  puzzleFieldMsg('4マスをひと筆でなぞってください', 'rgba(203,213,225,0.7)', 'tiny', 1500);
+  draw();
+}
+
+// なぞっている途中のマスに印を付ける
+function drawAutoPending() {
+  if (!autoGroup.length) return;
+  const ctx = boardCtx;
+  ctx.save();
+  for (const [r,c] of autoGroup) {
+    const x = c * BS, y = (r - BUF) * BS;
+    // 目立ちすぎないよう、白をうっすら重ねて細い枠と小さな点を付けるだけにする
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(x + 1, y + 1, BS - 2, BS - 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 2.5, y + 2.5, BS - 5, BS - 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.arc(x + BS / 2, y + BS / 2, BS * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function applyTerrainAt(e) {
@@ -4796,10 +4839,9 @@ function applyTerrainAt(e) {
   if (!cell) return;
   const { row, col } = cell;
   if (terrainType === 'AUTO') {
-    if (terrainPaintMode === 'erase') {
+    if (terrainPaintMode === 'erase') {   // 右クリックで1マスずつ消す
       if (!board[row][col]) return;
       board[row][col] = null;
-      autoGroup = autoGroup.filter(([r,c]) => !(r === row && c === col));
     } else if (!applyAutoAt(row, col)) {
       return;   // 置けない場所だったので何もしない
     }
@@ -4819,9 +4861,10 @@ boardCanvas.addEventListener('mousedown', e => {
   e.preventDefault();
   const cell = getTerrainCell(e);
   if (!cell) return;
-  // 右クリック or 既にブロックがある場所は消去モード
-  terrainPaintMode = (e.button === 2 || board[cell.row][cell.col]) ? 'erase' : 'set';
+  // 右クリック or 既にブロックがある場所は消去モード（オートは右クリックのときだけ）
+  terrainPaintMode = (e.button === 2 || (terrainType !== 'AUTO' && board[cell.row][cell.col])) ? 'erase' : 'set';
   terrainPainting = true;
+  autoBegin();
   applyTerrainAt(e);
 });
 
@@ -4831,12 +4874,11 @@ boardCanvas.addEventListener('mousemove', e => {
   applyTerrainAt(e);
 });
 
-boardCanvas.addEventListener('mouseup', e => {
+// 盤面の外で離しても終わらせる。外に少しはみ出してから戻っても、なぞりは続く
+window.addEventListener('mouseup', e => {
+  if (!terrainPainting) return;
   terrainPainting = false;
-});
-
-boardCanvas.addEventListener('mouseleave', e => {
-  terrainPainting = false;
+  autoEnd();
 });
 
 // 右クリックメニューを無効化（地形モード時のみ）
@@ -6479,6 +6521,7 @@ function drawBoard() {
       boardCtx.restore();
     }
   }
+  drawAutoPending();   // オートでなぞっている途中のマス
   boardCtx.restore(); // translate(0, PEEK) を戻す
   drawDigPreview();   // 予告は盤面の外に出す
 }
@@ -9405,6 +9448,7 @@ function puzzleFieldMsg(text, color, small, ms) {
   if (!el) return;
   el.textContent = T(text);
   el.classList.toggle('small', !!small);
+  el.classList.toggle('tiny', small === 'tiny');   // 'tiny' はさらに小さく薄い控えめなお知らせ
   el.style.color = color;
   el.style.opacity = '1';
   if (puzzleMsgTimer) clearTimeout(puzzleMsgTimer);
@@ -12471,7 +12515,7 @@ function kcMatch(id, code) {
 //   MINOR … 後方互換のある機能追加
 //   PATCH … 不具合修正・数値調整
 // 変更履歴は CHANGELOG.md を参照。
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.28.1';
 
 (function showVersion(){
   const el = document.getElementById('verLabel');
